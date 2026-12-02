@@ -4,11 +4,14 @@ import SwiftUI
 
 enum GaugeStyle: String, CaseIterable, Identifiable {
     case analog, digital
+    /// 実物の運転台を模した計器。横向き・専用 View がある乗り物だけ
+    case cab
     var id: String { rawValue }
     var displayName: String {
         switch self {
         case .analog:  String(localized: "アナログ")
         case .digital: String(localized: "デジタル")
+        case .cab:     String(localized: "運転台")
         }
     }
 }
@@ -39,24 +42,38 @@ struct SpeedometerScreen: View {
     /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）
     private var isMoving: Bool { tracker.speed > 2.5 }
 
-    /// 新幹線を横向きで見ているときは運転台風の横長計器だけを全画面で出す
-    private var showsShinkansenPanel: Bool {
+    /// 運転台風を選べるのは横向きで、専用 View がある乗り物（現状は新幹線）だけ
+    private var isCabAvailable: Bool {
         vehicle == .shinkansen && verticalSizeClass == .compact
+    }
+
+    /// 選べない状況で運転台風が選ばれていたらアナログで表示する。
+    /// 選択自体は残すので、横向きに戻せば運転台風に戻る
+    private var effectiveStyle: Binding<GaugeStyle> {
+        Binding(
+            get: { gaugeStyle == .cab && !isCabAvailable ? .analog : gaugeStyle },
+            set: { gaugeStyle = $0 }
+        )
     }
 
     var body: some View {
         NavigationStack {
-            if showsShinkansenPanel {
-                ShinkansenPanelView(
-                    speedMPS: tracker.speed,
-                    unit: unit,
-                    isStale: tracker.fixState == .lost
-                )
-                .ignoresSafeArea()
-                .toolbar(.hidden, for: .navigationBar, .tabBar)
+            if effectiveStyle.wrappedValue == .cab {
+                cabScreen
             } else {
                 portraitContent
             }
+        }
+        .onChange(of: photoItem) { _, item in
+            Task { await loadPhoto(item) }
+        }
+        .sheet(item: $finishedSummary) { summary in
+            SessionResultSheet(
+                summary: summary,
+                unit: unit,
+                photo: photo,
+                selectedMetric: $selectedMetric
+            )
         }
         .onAppear {
             tracker.profile = profile
@@ -71,9 +88,14 @@ struct SpeedometerScreen: View {
             Group {
                 if verticalSizeClass == .compact {
                     // 横向き：左に速度計、右に状態と操作
+                    // 計器の種類に関係なく左右を半分ずつにする（右カラムの幅を揃える）
                     HStack(spacing: 16) {
                         gauge
+                            .frame(maxWidth: .infinity)
                         VStack(spacing: 16) {
+                            gaugeStylePicker
+                                .pickerStyle(.segmented)
+                                .padding(.horizontal)
                             statusBar
                             if let session = tracker.session {
                                 liveSessionPanel(session)
@@ -81,6 +103,7 @@ struct SpeedometerScreen: View {
                             Spacer(minLength: 0)
                             controls
                         }
+                        .frame(maxWidth: .infinity)
                     }
                 } else {
                     VStack(spacing: 16) {
@@ -99,24 +122,77 @@ struct SpeedometerScreen: View {
             .navigationTitle(String(localized: "速度計"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .onChange(of: photoItem) { _, item in
-                Task { await loadPhoto(item) }
+    }
+
+    // MARK: 運転台（全画面）
+
+    /// 運転台風は計器を全画面に出し、操作は左上に小さくまとめる
+    private var cabScreen: some View {
+        ShinkansenPanelView(
+            speedMPS: tracker.speed,
+            unit: unit,
+            isStale: tracker.fixState == .lost
+        )
+        // 左上は ATC 表示灯より上で空いているので操作をまとめる
+        .overlay(alignment: .topLeading) {
+            cabControls
+                .padding(.leading, 24)
+                .padding(.top, 20)
+        }
+        // パネルはカメラ部分を避けて安全領域内に置き、余白は黒で埋める
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar, .tabBar)
+    }
+
+    private var cabControls: some View {
+        HStack(spacing: 12) {
+            Menu {
+                gaugeStylePicker
+            } label: {
+                Image(systemName: "paintpalette")
             }
-            .sheet(item: $finishedSummary) { summary in
-                SessionResultSheet(
-                    summary: summary,
-                    unit: unit,
-                    photo: photo,
-                    selectedMetric: $selectedMetric
-                )
+            .accessibilityLabel(String(localized: "表示"))
+
+            Menu {
+                Picker(String(localized: "乗り物"), selection: $vehicle) {
+                    ForEach(Vehicle.allCases) { v in
+                        Label(v.displayName, systemImage: v.symbolName).tag(v)
+                    }
+                }
+            } label: {
+                Image(systemName: vehicle.symbolName)
             }
+            .accessibilityLabel(String(localized: "乗り物"))
+
+            Button {
+                toggleRecording()
+            } label: {
+                Image(systemName: isRecording ? "stop.circle.fill" : "record.circle")
+                    .foregroundStyle(isRecording ? .red : .white)
+            }
+            .accessibilityLabel(isRecording ? String(localized: "記録を終了")
+                                            : String(localized: "記録を開始"))
+
+            Button {
+                shareInstant()
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .disabled(isMoving)
+            .accessibilityLabel(String(localized: "シェア"))
+        }
+        .font(.title3)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .tint(.white)
     }
 
     // MARK: 計器
 
     private var gauge: some View {
         Group {
-            switch gaugeStyle {
+            switch effectiveStyle.wrappedValue {
             case .analog:
                 AnalogGaugeView(
                     speedMPS: tracker.speed,
@@ -131,6 +207,12 @@ struct SpeedometerScreen: View {
                     speedMPS: tracker.speed,
                     unit: unit,
                     profile: profile,
+                    isStale: tracker.fixState == .lost
+                )
+            case .cab:
+                ShinkansenPanelView(
+                    speedMPS: tracker.speed,
+                    unit: unit,
                     isStale: tracker.fixState == .lost
                 )
             }
@@ -229,13 +311,21 @@ struct SpeedometerScreen: View {
         }
     }
 
+    private var gaugeStylePicker: some View {
+        Picker(String(localized: "表示"), selection: effectiveStyle) {
+            ForEach(GaugeStyle.allCases.filter { $0 != .cab || isCabAvailable }) {
+                Text($0.displayName).tag($0)
+            }
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Picker(String(localized: "表示"), selection: $gaugeStyle) {
-                ForEach(GaugeStyle.allCases) { Text($0.displayName).tag($0) }
+        // 横向きでは右カラムに出す
+        if verticalSizeClass != .compact {
+            ToolbarItem(placement: .topBarLeading) {
+                gaugeStylePicker.pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {

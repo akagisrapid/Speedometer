@@ -29,14 +29,16 @@ struct ShinkansenPanelView: View {
         Canvas { ctx, size in drawScale(ctx, size) }
         if unit == .kmh { atcLamps(size) }
         readout(size)
-          .position(x: size.width * 0.86, y: size.height * 0.80)
+          .position(x: size.width * 0.86, y: size.height * 0.82)
       }
       .opacity(isStale ? 0.45 : 1)
     }
-    .padding(24)
+    .padding(20)
     .background(Color(white: 0.06), in: RoundedRectangle(cornerRadius: 10))
-    .padding(12)
-    .background(Color(white: 0.55))
+    // 実機の灰色の枠
+    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(white: 0.55), lineWidth: 6))
+    // 実機に近い横長の比率を保つ（置き場所の大きさに引き伸ばされないように）
+    .aspectRatio(2.1, contentMode: .fit)
     .accessibilityElement()
     .accessibilityLabel(Text(Vehicle.shinkansen.displayName))
     .accessibilityValue(
@@ -49,7 +51,7 @@ struct ShinkansenPanelView: View {
   private func point(_ v: Double, _ s: CGSize) -> CGPoint {
     let x0 = s.width * 0.03
     let xk = s.width * 0.52
-    let x1 = s.width * 0.97
+    let x1 = s.width * 0.95  // 右端の目盛り数字がはみ出さない位置
     let yBottom = s.height * 0.78
     let yTop = s.height * 0.40
     if v <= kink {
