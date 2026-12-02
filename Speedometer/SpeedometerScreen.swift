@@ -16,6 +16,8 @@ enum GaugeStyle: String, CaseIterable, Identifiable {
 struct SpeedometerScreen: View {
 
     @Environment(\.modelContext) private var modelContext
+    /// iPhone 横向きで .compact になる
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var tracker = SpeedTracker()
     @AppStorage("lastVehicle") private var vehicle: Vehicle = .car
@@ -37,8 +39,35 @@ struct SpeedometerScreen: View {
     /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）
     private var isMoving: Bool { tracker.speed > 2.5 }
 
+    /// 新幹線を横向きで見ているときは運転台風の横長計器だけを全画面で出す
+    private var showsShinkansenPanel: Bool {
+        vehicle == .shinkansen && verticalSizeClass == .compact
+    }
+
     var body: some View {
         NavigationStack {
+            if showsShinkansenPanel {
+                ShinkansenPanelView(
+                    speedMPS: tracker.speed,
+                    unit: unit,
+                    isStale: tracker.fixState == .lost
+                )
+                .ignoresSafeArea()
+                .toolbar(.hidden, for: .navigationBar, .tabBar)
+            } else {
+                portraitContent
+            }
+        }
+        .onAppear {
+            tracker.profile = profile
+            tracker.start()
+        }
+        .onChange(of: vehicle) { _, new in
+            tracker.profile = .profile(for: new)
+        }
+    }
+
+    private var portraitContent: some View {
             VStack(spacing: 16) {
                 statusBar
 
@@ -76,13 +105,6 @@ struct SpeedometerScreen: View {
             .navigationTitle(String(localized: "速度計"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
-            .onAppear {
-                tracker.profile = profile
-                tracker.start()
-            }
-            .onChange(of: vehicle) { _, new in
-                tracker.profile = .profile(for: new)
-            }
             .onChange(of: photoItem) { _, item in
                 Task { await loadPhoto(item) }
             }
@@ -94,7 +116,6 @@ struct SpeedometerScreen: View {
                     selectedMetric: $selectedMetric
                 )
             }
-        }
     }
 
     // MARK: 状態表示
