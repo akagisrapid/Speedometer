@@ -1,0 +1,954 @@
+[
+  {
+    "id": "jrc-tokaido-shinkansen",
+    "name": "東海道新幹線",
+    "operatorName": "JR東海",
+    "reading": "とうかいどうしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "のぞみ",
+      "ひかり",
+      "こだま"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東海道新幹線"
+    ]
+  },
+  {
+    "id": "jrw-sanyo-shinkansen",
+    "name": "山陽新幹線",
+    "operatorName": "JR西日本",
+    "reading": "さんようしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "のぞみ",
+      "みずほ",
+      "ひかり",
+      "さくら",
+      "こだま"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "山陽新幹線"
+    ]
+  },
+  {
+    "id": "jrk-kyushu-shinkansen",
+    "name": "九州新幹線",
+    "operatorName": "JR九州",
+    "reading": "きゅうしゅうしんかんせん",
+    "aliases": [
+      "鹿児島ルート"
+    ],
+    "isHighSpeed": true,
+    "trainNames": [
+      "みずほ",
+      "さくら",
+      "つばめ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "九州新幹線"
+    ]
+  },
+  {
+    "id": "jrk-nishikyushu-shinkansen",
+    "name": "西九州新幹線",
+    "operatorName": "JR九州",
+    "reading": "にしきゅうしゅうしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "かもめ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "西九州新幹線"
+    ]
+  },
+  {
+    "id": "jre-tohoku-shinkansen",
+    "name": "東北新幹線",
+    "operatorName": "JR東日本",
+    "reading": "とうほくしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "はやぶさ",
+      "はやて",
+      "やまびこ",
+      "なすの",
+      "こまち",
+      "つばさ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東北新幹線"
+    ]
+  },
+  {
+    "id": "jrh-hokkaido-shinkansen",
+    "name": "北海道新幹線",
+    "operatorName": "JR北海道",
+    "reading": "ほっかいどうしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "はやぶさ",
+      "はやて"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "北海道新幹線"
+    ]
+  },
+  {
+    "id": "jre-akita-shinkansen",
+    "name": "秋田新幹線",
+    "operatorName": "JR東日本",
+    "reading": "あきたしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "こまち"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "秋田新幹線",
+      "田沢湖線",
+      "奥羽本線"
+    ]
+  },
+  {
+    "id": "jre-yamagata-shinkansen",
+    "name": "山形新幹線",
+    "operatorName": "JR東日本",
+    "reading": "やまがたしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "つばさ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "山形新幹線",
+      "奥羽本線"
+    ]
+  },
+  {
+    "id": "jre-joetsu-shinkansen",
+    "name": "上越新幹線",
+    "operatorName": "JR東日本",
+    "reading": "じょうえつしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "とき",
+      "たにがわ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "上越新幹線"
+    ]
+  },
+  {
+    "id": "jre-hokuriku-shinkansen",
+    "name": "北陸新幹線",
+    "operatorName": "JR東日本 / JR西日本",
+    "reading": "ほくりくしんかんせん",
+    "aliases": [],
+    "isHighSpeed": true,
+    "trainNames": [
+      "かがやき",
+      "はくたか",
+      "つるぎ",
+      "あさま"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "北陸新幹線"
+    ]
+  },
+  {
+    "id": "jre-takasaki",
+    "name": "高崎線",
+    "operatorName": "JR東日本",
+    "reading": "たかさきせん",
+    "aliases": [
+      "上野東京ライン",
+      "湘南新宿ライン"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "草津・四万",
+      "あかぎ",
+      "スワローあかぎ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "高崎線"
+    ]
+  },
+  {
+    "id": "jre-utsunomiya",
+    "name": "宇都宮線",
+    "operatorName": "JR東日本",
+    "reading": "うつのみやせん",
+    "aliases": [
+      "東北本線",
+      "上野東京ライン",
+      "湘南新宿ライン"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東北線",
+      "東北本線"
+    ],
+    "range": [
+      "大宮",
+      "黒磯"
+    ]
+  },
+  {
+    "id": "jre-shonan-shinjuku",
+    "name": "湘南新宿ライン",
+    "operatorName": "JR東日本",
+    "reading": "しょうなんしんじゅくらいん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "山手線",
+      "東北線",
+      "高崎線",
+      "東海道線",
+      "横須賀線"
+    ],
+    "note": "運転系統名。物理路線は複数にまたがる"
+  },
+  {
+    "id": "jre-ueno-tokyo",
+    "name": "上野東京ライン",
+    "operatorName": "JR東日本",
+    "reading": "うえのとうきょうらいん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東北線",
+      "東海道線",
+      "常磐線"
+    ],
+    "note": "運転系統名"
+  },
+  {
+    "id": "jre-keihin-tohoku",
+    "name": "京浜東北線",
+    "operatorName": "JR東日本",
+    "reading": "けいひんとうほくせん",
+    "aliases": [
+      "根岸線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "京浜東北線",
+      "東北線",
+      "東海道線",
+      "根岸線"
+    ]
+  },
+  {
+    "id": "jre-yamanote",
+    "name": "山手線",
+    "operatorName": "JR東日本",
+    "reading": "やまのてせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "山手線"
+    ]
+  },
+  {
+    "id": "jre-saikyo",
+    "name": "埼京線",
+    "operatorName": "JR東日本",
+    "reading": "さいきょうせん",
+    "aliases": [
+      "赤羽線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "埼京線",
+      "赤羽線",
+      "東北線"
+    ]
+  },
+  {
+    "id": "jre-kawagoe",
+    "name": "川越線",
+    "operatorName": "JR東日本",
+    "reading": "かわごえせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "川越線"
+    ]
+  },
+  {
+    "id": "jre-musashino",
+    "name": "武蔵野線",
+    "operatorName": "JR東日本",
+    "reading": "むさしのせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "武蔵野線"
+    ]
+  },
+  {
+    "id": "jre-hachiko",
+    "name": "八高線",
+    "operatorName": "JR東日本",
+    "reading": "はちこうせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "八高線"
+    ]
+  },
+  {
+    "id": "jre-chuo-rapid",
+    "name": "中央線快速",
+    "operatorName": "JR東日本",
+    "reading": "ちゅうおうせんかいそく",
+    "aliases": [
+      "中央本線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "あずさ",
+      "かいじ",
+      "はちおうじ",
+      "おうめ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "中央線",
+      "中央本線"
+    ]
+  },
+  {
+    "id": "jre-chuo-sobu-local",
+    "name": "中央・総武線各駅停車",
+    "operatorName": "JR東日本",
+    "reading": "ちゅうおうそうぶせんかくえきていしゃ",
+    "aliases": [
+      "総武緩行線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "中央線",
+      "総武線"
+    ]
+  },
+  {
+    "id": "jre-sobu-rapid",
+    "name": "総武快速線",
+    "operatorName": "JR東日本",
+    "reading": "そうぶかいそくせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "成田エクスプレス",
+      "しおさい"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "総武線",
+      "総武本線"
+    ]
+  },
+  {
+    "id": "jre-yokosuka",
+    "name": "横須賀線",
+    "operatorName": "JR東日本",
+    "reading": "よこすかせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "横須賀線"
+    ]
+  },
+  {
+    "id": "jre-tokaido",
+    "name": "東海道線",
+    "operatorName": "JR東日本",
+    "reading": "とうかいどうせん",
+    "aliases": [
+      "東海道本線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "踊り子",
+      "サフィール踊り子",
+      "湘南"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東海道線",
+      "東海道本線"
+    ],
+    "range": [
+      "東京",
+      "熱海"
+    ]
+  },
+  {
+    "id": "jre-joban-rapid",
+    "name": "常磐線",
+    "operatorName": "JR東日本",
+    "reading": "じょうばんせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "ひたち",
+      "ときわ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "常磐線"
+    ]
+  },
+  {
+    "id": "jre-keiyo",
+    "name": "京葉線",
+    "operatorName": "JR東日本",
+    "reading": "けいようせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "わかしお",
+      "さざなみ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "京葉線"
+    ]
+  },
+  {
+    "id": "jre-nambu",
+    "name": "南武線",
+    "operatorName": "JR東日本",
+    "reading": "なんぶせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "南武線"
+    ]
+  },
+  {
+    "id": "jre-yokohama",
+    "name": "横浜線",
+    "operatorName": "JR東日本",
+    "reading": "よこはません",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "横浜線"
+    ]
+  },
+  {
+    "id": "tobu-tojo",
+    "name": "東上線",
+    "operatorName": "東武鉄道",
+    "reading": "とうじょうせん",
+    "aliases": [
+      "東武東上線",
+      "東上本線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "TJライナー",
+      "川越特急"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東上本線",
+      "東上線"
+    ]
+  },
+  {
+    "id": "tobu-isesaki",
+    "name": "伊勢崎線",
+    "operatorName": "東武鉄道",
+    "reading": "いせさきせん",
+    "aliases": [
+      "東武スカイツリーライン"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "スペーシアX",
+      "けごん",
+      "きぬ",
+      "リバティ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "伊勢崎線"
+    ]
+  },
+  {
+    "id": "tobu-noda",
+    "name": "野田線",
+    "operatorName": "東武鉄道",
+    "reading": "のだせん",
+    "aliases": [
+      "東武アーバンパークライン"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "野田線"
+    ]
+  },
+  {
+    "id": "tobu-nikko",
+    "name": "日光線",
+    "operatorName": "東武鉄道",
+    "reading": "にっこうせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "スペーシアX",
+      "けごん",
+      "リバティ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "日光線"
+    ]
+  },
+  {
+    "id": "seibu-ikebukuro",
+    "name": "池袋線",
+    "operatorName": "西武鉄道",
+    "reading": "いけぶくろせん",
+    "aliases": [
+      "西武池袋線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "ラビュー",
+      "ちちぶ",
+      "むさし"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "池袋線"
+    ]
+  },
+  {
+    "id": "seibu-shinjuku",
+    "name": "新宿線",
+    "operatorName": "西武鉄道",
+    "reading": "しんじゅくせん",
+    "aliases": [
+      "西武新宿線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "小江戸"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "新宿線"
+    ]
+  },
+  {
+    "id": "nyshuttle-ina",
+    "name": "伊奈線",
+    "operatorName": "埼玉新都市交通",
+    "reading": "いなせん",
+    "aliases": [
+      "ニューシャトル"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "伊奈線"
+    ]
+  },
+  {
+    "id": "sr-line",
+    "name": "埼玉高速鉄道線",
+    "operatorName": "埼玉高速鉄道",
+    "reading": "さいたまこうそくてつどうせん",
+    "aliases": [
+      "埼玉スタジアム線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "埼玉高速鉄道線"
+    ]
+  },
+  {
+    "id": "chichibu-main",
+    "name": "秩父本線",
+    "operatorName": "秩父鉄道",
+    "reading": "ちちぶほんせん",
+    "aliases": [
+      "秩父鉄道"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "パレオエクスプレス"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "秩父本線"
+    ]
+  },
+  {
+    "id": "tokyu-toyoko",
+    "name": "東横線",
+    "operatorName": "東急電鉄",
+    "reading": "とうよこせん",
+    "aliases": [
+      "東急東横線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "Q SEAT"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東横線"
+    ]
+  },
+  {
+    "id": "tokyu-denentoshi",
+    "name": "田園都市線",
+    "operatorName": "東急電鉄",
+    "reading": "でんえんとしせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "田園都市線"
+    ]
+  },
+  {
+    "id": "keio-main",
+    "name": "京王線",
+    "operatorName": "京王電鉄",
+    "reading": "けいおうせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "京王ライナー"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "京王線"
+    ]
+  },
+  {
+    "id": "keio-inokashira",
+    "name": "井の頭線",
+    "operatorName": "京王電鉄",
+    "reading": "いのかしらせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "井の頭線"
+    ]
+  },
+  {
+    "id": "odakyu-odawara",
+    "name": "小田原線",
+    "operatorName": "小田急電鉄",
+    "reading": "おだわらせん",
+    "aliases": [
+      "小田急線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "ロマンスカー",
+      "はこね",
+      "えのしま",
+      "モーニングウェイ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "小田原線"
+    ]
+  },
+  {
+    "id": "keikyu-main",
+    "name": "京急本線",
+    "operatorName": "京浜急行電鉄",
+    "reading": "けいきゅうほんせん",
+    "aliases": [
+      "京急線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [
+      "モーニング・ウィング",
+      "イブニング・ウィング"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "本線"
+    ]
+  },
+  {
+    "id": "keisei-main",
+    "name": "京成本線",
+    "operatorName": "京成電鉄",
+    "reading": "けいせいほんせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "スカイライナー",
+      "モーニングライナー"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "本線"
+    ]
+  },
+  {
+    "id": "sotetsu-main",
+    "name": "相鉄本線",
+    "operatorName": "相模鉄道",
+    "reading": "そうてつほんせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "本線"
+    ]
+  },
+  {
+    "id": "metro-marunouchi",
+    "name": "丸ノ内線",
+    "operatorName": "東京メトロ",
+    "reading": "まるのうちせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "丸ノ内線"
+    ]
+  },
+  {
+    "id": "metro-ginza",
+    "name": "銀座線",
+    "operatorName": "東京メトロ",
+    "reading": "ぎんざせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "銀座線"
+    ]
+  },
+  {
+    "id": "metro-hibiya",
+    "name": "日比谷線",
+    "operatorName": "東京メトロ",
+    "reading": "ひびやせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "THライナー"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "日比谷線"
+    ]
+  },
+  {
+    "id": "metro-tozai",
+    "name": "東西線",
+    "operatorName": "東京メトロ",
+    "reading": "とうざいせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "東西線"
+    ]
+  },
+  {
+    "id": "metro-chiyoda",
+    "name": "千代田線",
+    "operatorName": "東京メトロ",
+    "reading": "ちよだせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "メトロホームウェイ"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "千代田線"
+    ]
+  },
+  {
+    "id": "metro-yurakucho",
+    "name": "有楽町線",
+    "operatorName": "東京メトロ",
+    "reading": "ゆうらくちょうせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "有楽町線"
+    ]
+  },
+  {
+    "id": "metro-hanzomon",
+    "name": "半蔵門線",
+    "operatorName": "東京メトロ",
+    "reading": "はんぞうもんせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "半蔵門線"
+    ]
+  },
+  {
+    "id": "metro-namboku",
+    "name": "南北線",
+    "operatorName": "東京メトロ",
+    "reading": "なんぼくせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "南北線"
+    ]
+  },
+  {
+    "id": "metro-fukutoshin",
+    "name": "副都心線",
+    "operatorName": "東京メトロ",
+    "reading": "ふくとしんせん",
+    "aliases": [],
+    "isHighSpeed": false,
+    "trainNames": [
+      "S-TRAIN"
+    ],
+    "rollingStocks": [],
+    "n02Sources": [
+      "副都心線"
+    ]
+  },
+  {
+    "id": "toei-asakusa",
+    "name": "浅草線",
+    "operatorName": "都営地下鉄",
+    "reading": "あさくさせん",
+    "aliases": [
+      "都営浅草線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "浅草線",
+      "1号線浅草線"
+    ]
+  },
+  {
+    "id": "toei-mita",
+    "name": "三田線",
+    "operatorName": "都営地下鉄",
+    "reading": "みたせん",
+    "aliases": [
+      "都営三田線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "三田線",
+      "6号線三田線"
+    ]
+  },
+  {
+    "id": "toei-shinjuku",
+    "name": "新宿線",
+    "operatorName": "都営地下鉄",
+    "reading": "しんじゅくせん",
+    "aliases": [
+      "都営新宿線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "新宿線",
+      "10号線新宿線"
+    ]
+  },
+  {
+    "id": "toei-oedo",
+    "name": "大江戸線",
+    "operatorName": "都営地下鉄",
+    "reading": "おおえどせん",
+    "aliases": [
+      "都営大江戸線"
+    ],
+    "isHighSpeed": false,
+    "trainNames": [],
+    "rollingStocks": [],
+    "n02Sources": [
+      "大江戸線",
+      "12号線大江戸線"
+    ]
+  }
+]

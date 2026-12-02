@@ -1,0 +1,22 @@
+# Xcode（project.yml から生成する）
+*.xcodeproj
+*.xcworkspace
+!*.xcodeproj/project.xcworkspace
+xcuserdata/
+DerivedData/
+build/
+Speedometer/Info.plist
+*.xcresult
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# macOS
+.DS_Store
+
+# catalog の生成物と元データ
+catalog/output/
+catalog/*.geojson
+catalog/report.md
+__pycache__/

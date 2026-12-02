@@ -1,0 +1,37 @@
+# XcodeGen の設定。`xcodegen generate` で Speedometer.xcodeproj を作る。
+# .xcodeproj は生成物なので git に入れない（.gitignore 参照）。ファイルを足したら generate し直す。
+name: Speedometer
+options:
+  bundleIdPrefix: com.example        # TODO: 自分の Apple Developer のプレフィックスに変える
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: ja            # ソースの文字列は日本語
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    DEVELOPMENT_TEAM: ""             # TODO: Team ID を入れる（実機に入れるときに必要）
+targets:
+  Speedometer:
+    type: application
+    platform: iOS
+    sources:
+      - path: Speedometer
+    info:
+      # XcodeGen が生成する。GENERATE_INFOPLIST_FILE の生成分とビルド時にまとめられる
+      path: Speedometer/Info.plist
+      properties:
+        # 日付・数値の書式を、アプリの翻訳の有無にかかわらず端末の言語設定に合わせる
+        # （INFOPLIST_KEY_ では設定できないキー）
+        CFBundleAllowMixedLocalizations: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.speedometer
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: 走行中の速度を計測するために位置情報を使用します。
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: シェア画像に添付する写真を選ぶために使用します。
