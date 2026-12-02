@@ -38,7 +38,8 @@ Speedometer/            アプリ本体
   VehicleProfile        乗り物ごとのスケール・配色・針の重さ・平滑化係数
   SpeedTracker          CoreLocation・EMA 平滑化・測位ロスト検出
   RecordingSession      区間記録（最高速度・距離・軌跡）
-  AnalogGaugeView       Canvas による計器描画（全乗り物共通の 1 エンジン）
+  AnalogGaugeView       Canvas による計器描画（縦向き。全乗り物共通の 1 エンジン）
+  ShinkansenPanelView   新幹線の横向き専用パネル（運転台風の横長速度計）
   ShareCard             シェア画像の合成
   SpeedRecord           SwiftData モデル
   TrackPrivacy          公開時の経路の端点トリミング・Polyline
@@ -59,7 +60,9 @@ docs/                   設計資料
 - 平均速度は**距離 ÷ 時間**。速度サンプルの平均にしない
 
 ### 乗り物ごとの差
-- 見た目と挙動の差はすべて `VehicleProfile` の値で表す。乗り物ごとに View を分岐させない
+- 縦向きの計器（`AnalogGaugeView` / `DigitalGaugeView`）は全乗り物共通。差は `VehicleProfile` の値で表し、乗り物ごとに View を分岐させない
+- 横向きは乗り物ごとに実物の計器を模した専用 View を持ってよい（例：`ShinkansenPanelView`）。切り替えは `SpeedometerScreen` で `verticalSizeClass == .compact` を見て行う。専用 View が無い乗り物は縦向きの画面のまま
+- 専用 View でも速度は `SpeedTracker` の値をそのまま使い、単位変換は `SpeedUnit` を通す（平滑化や単位を View 側で持たない）
 - `CLLocationManager.activityType` は乗り物に連動させる（精度に効く）
 
 ### AT Protocol
