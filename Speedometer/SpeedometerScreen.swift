@@ -68,37 +68,31 @@ struct SpeedometerScreen: View {
     }
 
     private var portraitContent: some View {
-            VStack(spacing: 16) {
-                statusBar
-
-                Group {
-                    switch gaugeStyle {
-                    case .analog:
-                        AnalogGaugeView(
-                            speedMPS: tracker.speed,
-                            unit: unit,
-                            profile: profile,
-                            peakMPS: tracker.session?.maxSpeed,
-                            caption: vehicle.displayName,
-                            isStale: tracker.fixState == .lost
-                        )
-                    case .digital:
-                        DigitalGaugeView(
-                            speedMPS: tracker.speed,
-                            unit: unit,
-                            profile: profile,
-                            isStale: tracker.fixState == .lost
-                        )
+            Group {
+                if verticalSizeClass == .compact {
+                    // 横向き：左に速度計、右に状態と操作
+                    HStack(spacing: 16) {
+                        gauge
+                        VStack(spacing: 16) {
+                            statusBar
+                            if let session = tracker.session {
+                                liveSessionPanel(session)
+                            }
+                            Spacer(minLength: 0)
+                            controls
+                        }
+                    }
+                } else {
+                    VStack(spacing: 16) {
+                        statusBar
+                        gauge
+                        if let session = tracker.session {
+                            liveSessionPanel(session)
+                        }
+                        Spacer(minLength: 0)
+                        controls
                     }
                 }
-                .padding(.horizontal)
-
-                if let session = tracker.session {
-                    liveSessionPanel(session)
-                }
-
-                Spacer(minLength: 0)
-                controls
             }
             .padding(.bottom)
             .background(Color(.systemBackground))
@@ -116,6 +110,32 @@ struct SpeedometerScreen: View {
                     selectedMetric: $selectedMetric
                 )
             }
+    }
+
+    // MARK: 計器
+
+    private var gauge: some View {
+        Group {
+            switch gaugeStyle {
+            case .analog:
+                AnalogGaugeView(
+                    speedMPS: tracker.speed,
+                    unit: unit,
+                    profile: profile,
+                    peakMPS: tracker.session?.maxSpeed,
+                    caption: vehicle.displayName,
+                    isStale: tracker.fixState == .lost
+                )
+            case .digital:
+                DigitalGaugeView(
+                    speedMPS: tracker.speed,
+                    unit: unit,
+                    profile: profile,
+                    isStale: tracker.fixState == .lost
+                )
+            }
+        }
+        .padding(.horizontal)
     }
 
     // MARK: 状態表示
