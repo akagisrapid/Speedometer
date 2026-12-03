@@ -469,6 +469,14 @@ struct SessionResultSheet: View {
         }
         .font(.callout)
 
+        if summary.vehicle.showsRunCurve, summary.runCurve.count > 1 {
+          RunCurveView(
+            points: summary.runCurve, unit: unit,
+            color: VehicleProfile.profile(for: summary.vehicle).theme.accentColor
+          )
+          .frame(height: 120)
+        }
+
         if !summary.isReliable {
           Label(
             String(localized: "測位の欠損が多いため、距離と平均速度は目安です"),
