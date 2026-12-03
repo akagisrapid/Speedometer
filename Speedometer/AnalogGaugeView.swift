@@ -4,247 +4,269 @@ import SwiftUI
 /// 見た目の差はすべて GaugeTheme / GaugeScale の値で表現する。
 struct AnalogGaugeView: View {
 
-    /// 現在速度 [m/s]
-    let speedMPS: Double
-    let unit: SpeedUnit
-    let profile: VehicleProfile
+  /// 現在速度 [m/s]
+  let speedMPS: Double
+  let unit: SpeedUnit
+  let profile: VehicleProfile
 
-    /// 記録中のピーク位置に細いマーカーを出す [m/s]（nil で非表示）
-    var peakMPS: Double?
+  /// 記録中のピーク位置に細いマーカーを出す [m/s]（nil で非表示）
+  var peakMPS: Double?
 
-    /// 中央に出すキャプション（乗り物名など）
-    var caption: String?
+  /// 中央に出すキャプション（乗り物名など）
+  var caption: String?
 
-    /// 測位ロスト時に文字盤を減光する
-    var isStale: Bool = false
+  /// 測位ロスト時に文字盤を減光する
+  var isStale: Bool = false
 
-    private var theme: GaugeTheme { profile.theme }
-    private var scale: GaugeScale { profile.scale(for: unit) }
+  /// 中央のデジタル数値を出すか（時代の計器では実物どおり針だけにする）
+  var showsReadout: Bool = true
 
-    private var displayValue: Double {
-        unit.value(fromMetersPerSecond: speedMPS)
-    }
+  private var theme: GaugeTheme { profile.theme }
+  private var scale: GaugeScale { profile.scale(for: unit) }
 
-    var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            ZStack {
-                Canvas { context, size in
-                    draw(in: context, size: size)
-                }
-                needle(side: side)
-                readout(side: side)
-            }
-            .frame(width: side, height: side)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .opacity(isStale ? 0.45 : 1.0)
-            .animation(.easeInOut(duration: 0.3), value: isStale)
+  private var displayValue: Double {
+    unit.value(fromMetersPerSecond: speedMPS)
+  }
+
+  var body: some View {
+    GeometryReader { geo in
+      let side = min(geo.size.width, geo.size.height)
+      ZStack {
+        Canvas { context, size in
+          draw(in: context, size: size)
         }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityElement()
-        .accessibilityLabel(Text(profile.vehicle.displayName))
-        .accessibilityValue(
-            Text("\(unit.formattedInteger(fromMetersPerSecond: speedMPS)) \(unit.accessibleName)")
-        )
+        needle(side: side)
+        if showsReadout { readout(side: side) }
+      }
+      .frame(width: side, height: side)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .opacity(isStale ? 0.45 : 1.0)
+      .animation(.easeInOut(duration: 0.3), value: isStale)
+    }
+    .aspectRatio(1, contentMode: .fit)
+    .accessibilityElement()
+    .accessibilityLabel(Text(profile.vehicle.displayName))
+    .accessibilityValue(
+      Text("\(unit.formattedInteger(fromMetersPerSecond: speedMPS)) \(unit.accessibleName)")
+    )
+  }
+
+  // MARK: 角度計算
+
+  private func angle(for value: Double) -> Angle {
+    let t = min(max(value / scale.maxValue, 0), 1)
+    return .degrees(theme.startAngle.degrees + theme.sweepAngle.degrees * t)
+  }
+
+  private func point(center: CGPoint, radius: Double, angle: Angle) -> CGPoint {
+    CGPoint(
+      x: center.x + radius * cos(angle.radians),
+      y: center.y + radius * sin(angle.radians))
+  }
+
+  // MARK: 文字盤
+
+  private func draw(in context: GraphicsContext, size: CGSize) {
+    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+    let radius = min(size.width, size.height) / 2 - 2
+
+    // 文字盤
+    let faceRect = CGRect(
+      x: center.x - radius, y: center.y - radius,
+      width: radius * 2, height: radius * 2)
+    context.fill(Path(ellipseIn: faceRect), with: .color(theme.faceColor))
+    context.stroke(
+      Path(ellipseIn: faceRect),
+      with: .color(theme.rimColor),
+      lineWidth: max(2, radius * 0.03))
+
+    // レッドゾーン円弧
+    if let redFrom = scale.redlineFrom {
+      var arc = Path()
+      arc.addArc(
+        center: center,
+        radius: radius * 0.90,
+        startAngle: angle(for: redFrom),
+        endAngle: angle(for: scale.maxValue),
+        clockwise: false)
+      context.stroke(
+        arc,
+        with: .color(theme.redlineColor),
+        style: StrokeStyle(lineWidth: radius * 0.055, lineCap: .butt))
     }
 
-    // MARK: 角度計算
+    // 副目盛り
+    var minor = Path()
+    var v = 0.0
+    while v <= scale.maxValue + 0.001 {
+      if v.truncatingRemainder(dividingBy: scale.majorTick) > 0.001 {
+        let a = angle(for: v)
+        minor.move(to: point(center: center, radius: radius * 0.86, angle: a))
+        minor.addLine(to: point(center: center, radius: radius * 0.94, angle: a))
+      }
+      v += scale.minorTick
+    }
+    context.stroke(
+      minor,
+      with: .color(theme.minorTickColor),
+      style: StrokeStyle(lineWidth: max(1, radius * 0.010), lineCap: .round))
 
-    private func angle(for value: Double) -> Angle {
-        let t = min(max(value / scale.maxValue, 0), 1)
-        return .degrees(theme.startAngle.degrees + theme.sweepAngle.degrees * t)
+    // 主目盛り＋数字
+    var major = Path()
+    v = 0.0
+    while v <= scale.maxValue + 0.001 {
+      let a = angle(for: v)
+      major.move(to: point(center: center, radius: radius * 0.80, angle: a))
+      major.addLine(to: point(center: center, radius: radius * 0.94, angle: a))
+
+      let labelPoint = point(center: center, radius: radius * 0.68, angle: a)
+      let text = Text(v.formatted(.number.precision(.fractionLength(0))))
+        .font(theme.labelFont)
+        .foregroundStyle(theme.labelColor)
+      context.draw(context.resolve(text), at: labelPoint, anchor: .center)
+
+      v += scale.majorTick
+    }
+    context.stroke(
+      major,
+      with: .color(theme.tickColor),
+      style: StrokeStyle(lineWidth: max(2, radius * 0.020), lineCap: .round))
+
+    // ピークマーカー
+    if let peakMPS {
+      let peakValue = unit.value(fromMetersPerSecond: peakMPS)
+      if peakValue > 0 {
+        let a = angle(for: peakValue)
+        var marker = Path()
+        marker.move(to: point(center: center, radius: radius * 0.78, angle: a))
+        marker.addLine(to: point(center: center, radius: radius * 0.96, angle: a))
+        context.stroke(
+          marker,
+          with: .color(theme.accentColor.opacity(0.85)),
+          style: StrokeStyle(
+            lineWidth: max(2, radius * 0.016),
+            lineCap: .round, dash: [radius * 0.03]))
+      }
     }
 
-    private func point(center: CGPoint, radius: Double, angle: Angle) -> CGPoint {
-        CGPoint(x: center.x + radius * cos(angle.radians),
-                y: center.y + radius * sin(angle.radians))
+    // 単位表記
+    let unitText = Text(unit.symbol)
+      .font(theme.labelFont)
+      .foregroundStyle(theme.labelColor.opacity(0.75))
+    context.draw(
+      context.resolve(unitText),
+      at: CGPoint(x: center.x, y: center.y + radius * 0.40),
+      anchor: .center)
+  }
+
+  // MARK: 針
+
+  /// 止まっているときは 0 の少し手前で休ませ、「0」の数字を隠さない（実車のストッパーピンと同じ）
+  private var needleAngle: Angle {
+    displayValue > 0 ? angle(for: displayValue) : theme.startAngle - .degrees(8)
+  }
+
+  private func needle(side: Double) -> some View {
+    let radius = side / 2 - 2
+    let length = radius * 0.86
+    let tail = radius * theme.needleTailRatio
+    let width = max(2.5, radius * theme.needleWidthRatio)
+
+    return ZStack {
+      Capsule()
+        .fill(theme.needleColor)
+        .frame(width: width, height: length + tail)
+        // Capsule は縦長なので、中心を回転軸に合わせて上へずらす
+        .offset(y: -(length - tail) / 2)
+        .rotationEffect(needleAngle + .degrees(90))
+
+      Circle()
+        .fill(theme.needleColor)
+        .frame(width: radius * 0.10, height: radius * 0.10)
+      Circle()
+        .fill(theme.faceColor)
+        .frame(width: radius * 0.045, height: radius * 0.045)
     }
+    // 重い針ほど response を大きく。乗り物ごとの質感差はここで出る
+    .animation(
+      .interpolatingSpring(
+        duration: profile.needleResponse,
+        bounce: 0.18),
+      value: displayValue)
+  }
 
-    // MARK: 文字盤
+  // MARK: 中央のデジタル併記
 
-    private func draw(in context: GraphicsContext, size: CGSize) {
-        let center = CGPoint(x: size.width / 2, y: size.height / 2)
-        let radius = min(size.width, size.height) / 2 - 2
-
-        // 文字盤
-        let faceRect = CGRect(x: center.x - radius, y: center.y - radius,
-                              width: radius * 2, height: radius * 2)
-        context.fill(Path(ellipseIn: faceRect), with: .color(theme.faceColor))
-        context.stroke(Path(ellipseIn: faceRect),
-                       with: .color(theme.rimColor),
-                       lineWidth: max(2, radius * 0.03))
-
-        // レッドゾーン円弧
-        if let redFrom = scale.redlineFrom {
-            var arc = Path()
-            arc.addArc(center: center,
-                       radius: radius * 0.90,
-                       startAngle: angle(for: redFrom),
-                       endAngle: angle(for: scale.maxValue),
-                       clockwise: false)
-            context.stroke(arc,
-                           with: .color(theme.redlineColor),
-                           style: StrokeStyle(lineWidth: radius * 0.055, lineCap: .butt))
-        }
-
-        // 副目盛り
-        var minor = Path()
-        var v = 0.0
-        while v <= scale.maxValue + 0.001 {
-            if v.truncatingRemainder(dividingBy: scale.majorTick) > 0.001 {
-                let a = angle(for: v)
-                minor.move(to: point(center: center, radius: radius * 0.86, angle: a))
-                minor.addLine(to: point(center: center, radius: radius * 0.94, angle: a))
-            }
-            v += scale.minorTick
-        }
-        context.stroke(minor,
-                       with: .color(theme.minorTickColor),
-                       style: StrokeStyle(lineWidth: max(1, radius * 0.010), lineCap: .round))
-
-        // 主目盛り＋数字
-        var major = Path()
-        v = 0.0
-        while v <= scale.maxValue + 0.001 {
-            let a = angle(for: v)
-            major.move(to: point(center: center, radius: radius * 0.80, angle: a))
-            major.addLine(to: point(center: center, radius: radius * 0.94, angle: a))
-
-            let labelPoint = point(center: center, radius: radius * 0.68, angle: a)
-            let text = Text(v.formatted(.number.precision(.fractionLength(0))))
-                .font(theme.labelFont)
-                .foregroundStyle(theme.labelColor)
-            context.draw(context.resolve(text), at: labelPoint, anchor: .center)
-
-            v += scale.majorTick
-        }
-        context.stroke(major,
-                       with: .color(theme.tickColor),
-                       style: StrokeStyle(lineWidth: max(2, radius * 0.020), lineCap: .round))
-
-        // ピークマーカー
-        if let peakMPS {
-            let peakValue = unit.value(fromMetersPerSecond: peakMPS)
-            if peakValue > 0 {
-                let a = angle(for: peakValue)
-                var marker = Path()
-                marker.move(to: point(center: center, radius: radius * 0.78, angle: a))
-                marker.addLine(to: point(center: center, radius: radius * 0.96, angle: a))
-                context.stroke(marker,
-                               with: .color(theme.accentColor.opacity(0.85)),
-                               style: StrokeStyle(lineWidth: max(2, radius * 0.016),
-                                                  lineCap: .round, dash: [radius * 0.03]))
-            }
-        }
-
-        // 単位表記
-        let unitText = Text(unit.symbol)
-            .font(theme.labelFont)
-            .foregroundStyle(theme.labelColor.opacity(0.75))
-        context.draw(context.resolve(unitText),
-                     at: CGPoint(x: center.x, y: center.y + radius * 0.40),
-                     anchor: .center)
+  /// 数値は中心より上、乗り物名は中心より下（単位の上）に置き、
+  /// 針の根元側（tail）が届く範囲から外す
+  private func readout(side: Double) -> some View {
+    ZStack {
+      Text(unit.formattedInteger(fromMetersPerSecond: speedMPS))
+        .font(.system(size: side * 0.16, weight: .semibold, design: .rounded))
+        .monospacedDigit()
+        .foregroundStyle(theme.labelColor)
+        .contentTransition(.numericText())
+        .offset(y: -side * 0.17)
+      if let caption {
+        Text(caption)
+          .font(.system(size: side * 0.045, weight: .medium))
+          .foregroundStyle(theme.labelColor.opacity(0.6))
+          .offset(y: side * 0.12)
+      }
     }
-
-    // MARK: 針
-
-    /// 止まっているときは 0 の少し手前で休ませ、「0」の数字を隠さない（実車のストッパーピンと同じ）
-    private var needleAngle: Angle {
-        displayValue > 0 ? angle(for: displayValue) : theme.startAngle - .degrees(8)
-    }
-
-    private func needle(side: Double) -> some View {
-        let radius = side / 2 - 2
-        let length = radius * 0.86
-        let tail = radius * theme.needleTailRatio
-        let width = max(2.5, radius * theme.needleWidthRatio)
-
-        return ZStack {
-            Capsule()
-                .fill(theme.needleColor)
-                .frame(width: width, height: length + tail)
-                // Capsule は縦長なので、中心を回転軸に合わせて上へずらす
-                .offset(y: -(length - tail) / 2)
-                .rotationEffect(needleAngle + .degrees(90))
-
-            Circle()
-                .fill(theme.needleColor)
-                .frame(width: radius * 0.10, height: radius * 0.10)
-            Circle()
-                .fill(theme.faceColor)
-                .frame(width: radius * 0.045, height: radius * 0.045)
-        }
-        // 重い針ほど response を大きく。乗り物ごとの質感差はここで出る
-        .animation(.interpolatingSpring(duration: profile.needleResponse,
-                                        bounce: 0.18),
-                   value: displayValue)
-    }
-
-    // MARK: 中央のデジタル併記
-
-    /// 数値は中心より上、乗り物名は中心より下（単位の上）に置き、
-    /// 針の根元側（tail）が届く範囲から外す
-    private func readout(side: Double) -> some View {
-        ZStack {
-            Text(unit.formattedInteger(fromMetersPerSecond: speedMPS))
-                .font(.system(size: side * 0.16, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(theme.labelColor)
-                .contentTransition(.numericText())
-                .offset(y: -side * 0.17)
-            if let caption {
-                Text(caption)
-                    .font(.system(size: side * 0.045, weight: .medium))
-                    .foregroundStyle(theme.labelColor.opacity(0.6))
-                    .offset(y: side * 0.12)
-            }
-        }
-        .animation(.easeOut(duration: 0.25), value: speedMPS)
-    }
+    .animation(.easeOut(duration: 0.25), value: speedMPS)
+  }
 }
 
 // MARK: - デジタル表示
 
 struct DigitalGaugeView: View {
-    let speedMPS: Double
-    let unit: SpeedUnit
-    let profile: VehicleProfile
-    var isStale: Bool = false
+  let speedMPS: Double
+  let unit: SpeedUnit
+  let profile: VehicleProfile
+  var isStale: Bool = false
 
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(unit.formattedInteger(fromMetersPerSecond: speedMPS))
-                .font(profile.theme.readoutFont)
-                .monospacedDigit()
-                // 3 桁（新幹線など）で枠に収まらないときだけ縮める
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .padding(.horizontal, 16)
-                .contentTransition(.numericText())
-                .foregroundStyle(profile.theme.accentColor)
-            Text(unit.symbol)
-                .font(.system(size: 32, weight: .medium, design: .rounded))
-                .foregroundStyle(profile.theme.labelColor.opacity(0.7))
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(profile.theme.faceColor, in: RoundedRectangle(cornerRadius: 28))
-        .opacity(isStale ? 0.45 : 1.0)
-        .animation(.easeOut(duration: 0.25), value: speedMPS)
+  var body: some View {
+    VStack(spacing: 4) {
+      Text(unit.formattedInteger(fromMetersPerSecond: speedMPS))
+        .font(profile.theme.readoutFont)
+        .monospacedDigit()
+        // 3 桁（新幹線など）で枠に収まらないときだけ縮める
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .padding(.horizontal, 16)
+        .contentTransition(.numericText())
+        .foregroundStyle(profile.theme.accentColor)
+      Text(unit.symbol)
+        .font(.system(size: 32, weight: .medium, design: .rounded))
+        .foregroundStyle(profile.theme.labelColor.opacity(0.7))
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(profile.theme.faceColor, in: RoundedRectangle(cornerRadius: 28))
+    .opacity(isStale ? 0.45 : 1.0)
+    .animation(.easeOut(duration: 0.25), value: speedMPS)
+  }
 }
 
 #Preview("新幹線") {
-    AnalogGaugeView(speedMPS: 320 / 3.6,
-                    unit: .kmh,
-                    profile: .shinkansen,
-                    peakMPS: 350 / 3.6,
-                    caption: "のぞみ")
+  AnalogGaugeView(
+    speedMPS: 320 / 3.6,
+    unit: .kmh,
+    profile: .shinkansen,
+    peakMPS: 350 / 3.6,
+    caption: "のぞみ"
+  )
+  .padding()
+  .background(.black)
+}
+
+#Preview("平成（車）") {
+  AnalogGaugeView(speedMPS: 100 / 3.6, unit: .kmh, profile: .heiseiCar, showsReadout: false)
     .padding()
-    .background(.black)
 }
 
 #Preview("在来線 mph") {
-    AnalogGaugeView(speedMPS: 90 / 3.6, unit: .mph, profile: .train)
-        .padding()
-        .background(.black)
+  AnalogGaugeView(speedMPS: 90 / 3.6, unit: .mph, profile: .train)
+    .padding()
+    .background(.black)
 }

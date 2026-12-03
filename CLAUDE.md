@@ -62,6 +62,7 @@ docs/                   設計資料
 ### 乗り物ごとの差
 - 縦向きの計器（`AnalogGaugeView` / `DigitalGaugeView`）は全乗り物共通。差は `VehicleProfile` の値で表し、乗り物ごとに View を分岐させない
 - 乗り物ごとに実物の計器を模した専用 View を持ってよい（例：`ShinkansenPanelView`）。自動では切り替えず、表示の着せ替え（`GaugeStyle.cab`「運転台」）としてユーザーが選ぶ。現状は横向き（`verticalSizeClass == .compact`）かつ専用 View がある乗り物でだけ選べ、それ以外ではアナログで表示する
+- 時代の計器（`GaugeStyle.heisei` など）も着せ替えとして選ぶ。縦横どちらでも選べ、丸い計器は `AnalogGaugeView` に別の `VehicleProfile`（テーマ）を渡して描く。軸は時代、中身は日本の計器（PROJECT.md 1章）
 - 専用 View でも速度は `SpeedTracker` の値をそのまま使い、単位変換は `SpeedUnit` を通す（平滑化や単位を View 側で持たない）
 - `CLLocationManager.activityType` は乗り物に連動させる（精度に効く）
 

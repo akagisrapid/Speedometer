@@ -6,12 +6,15 @@ enum GaugeStyle: String, CaseIterable, Identifiable {
     case analog, digital
     /// 実物の運転台を模した計器。横向き・専用 View がある乗り物だけ
     case cab
+    /// 平成の日本車風の白文字盤。車だけ
+    case heisei
     var id: String { rawValue }
     var displayName: String {
         switch self {
         case .analog:  String(localized: "アナログ")
         case .digital: String(localized: "デジタル")
         case .cab:     String(localized: "運転台")
+        case .heisei:  String(localized: "平成")
         }
     }
 }
@@ -42,16 +45,20 @@ struct SpeedometerScreen: View {
     /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）
     private var isMoving: Bool { tracker.speed > 2.5 }
 
-    /// 運転台風を選べるのは横向きで、専用 View がある乗り物（現状は新幹線）だけ
-    private var isCabAvailable: Bool {
-        vehicle == .shinkansen && verticalSizeClass == .compact
+    /// 運転台風は横向きの新幹線だけ、時代の計器はその乗り物だけで選べる
+    private func isAvailable(_ style: GaugeStyle) -> Bool {
+        switch style {
+        case .analog, .digital: true
+        case .cab: vehicle == .shinkansen && verticalSizeClass == .compact
+        case .heisei: vehicle == .car
+        }
     }
 
-    /// 選べない状況で運転台風が選ばれていたらアナログで表示する。
-    /// 選択自体は残すので、横向きに戻せば運転台風に戻る
+    /// 選べない状況の着せ替えが選ばれていたらアナログで表示する。
+    /// 選択自体は残すので、向きや乗り物を戻せば元に戻る
     private var effectiveStyle: Binding<GaugeStyle> {
         Binding(
-            get: { gaugeStyle == .cab && !isCabAvailable ? .analog : gaugeStyle },
+            get: { isAvailable(gaugeStyle) ? gaugeStyle : .analog },
             set: { gaugeStyle = $0 }
         )
     }
@@ -209,6 +216,15 @@ struct SpeedometerScreen: View {
                     profile: profile,
                     isStale: tracker.fixState == .lost
                 )
+            case .heisei:
+                // 実物どおり針だけ。180km/h を超えると針が張り付く
+                AnalogGaugeView(
+                    speedMPS: tracker.speed,
+                    unit: unit,
+                    profile: .heiseiCar,
+                    isStale: tracker.fixState == .lost,
+                    showsReadout: false
+                )
             case .cab:
                 ShinkansenPanelView(
                     speedMPS: tracker.speed,
@@ -313,7 +329,7 @@ struct SpeedometerScreen: View {
 
     private var gaugeStylePicker: some View {
         Picker(String(localized: "表示"), selection: effectiveStyle) {
-            ForEach(GaugeStyle.allCases.filter { $0 != .cab || isCabAvailable }) {
+            ForEach(GaugeStyle.allCases.filter(isAvailable)) {
                 Text($0.displayName).tag($0)
             }
         }

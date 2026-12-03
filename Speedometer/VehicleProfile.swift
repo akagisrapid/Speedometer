@@ -191,6 +191,31 @@ struct VehicleProfile: Sendable {
     ]
   )
 
+  /// 平成の日本車風の白文字盤（着せ替え「平成」）。スケール・針の重さは車と同じ。
+  /// 180km/h で頭打ちになり、超えると針が振り切れて張り付く（角度計算のクランプ）
+  static let heiseiCar = VehicleProfile(
+    vehicle: .car,
+    theme: GaugeTheme(
+      startAngle: .degrees(135), sweepAngle: .degrees(270),
+      faceColor: Color(red: 0.97, green: 0.96, blue: 0.93),
+      rimColor: Color(white: 0.10),
+      tickColor: Color(white: 0.05),
+      minorTickColor: Color(white: 0.30),
+      labelColor: Color(white: 0.05),
+      needleColor: Color(red: 0.95, green: 0.22, blue: 0.10),
+      redlineColor: Color(red: 0.85, green: 0.12, blue: 0.10),
+      accentColor: Color(red: 0.90, green: 0.20, blue: 0.12),
+      needleWidthRatio: 0.022, needleTailRatio: 0.12,
+      labelFont: .system(size: 17, weight: .heavy).italic(),
+      readoutFont: car.theme.readoutFont
+    ),
+    activityType: car.activityType,
+    noiseFloor: car.noiseFloor,
+    smoothingAlpha: car.smoothingAlpha,
+    needleResponse: car.needleResponse,
+    scales: car.scales
+  )
+
   /// 在来線の運転台風。黒地・白目盛り・オレンジ針・ほぼ全周スケール。針は重い。
   static let train = VehicleProfile(
     vehicle: .train,
