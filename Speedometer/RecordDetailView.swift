@@ -27,6 +27,7 @@ struct RecordDetailView: View {
       VStack(spacing: 24) {
         gaugeBlock
         statsGrid
+        if record.vehicle.showsRunCurve, record.runCurve.count > 1 { runCurveBlock }
         if !record.track.isEmpty { mapBlock }
         metadataBlock
         if !photos.isEmpty { photoStrip }
@@ -169,6 +170,18 @@ struct RecordDetailView: View {
     return MKCoordinateRegion(center: center, span: span)
   }
 
+  // MARK: ランカーブ
+
+  private var runCurveBlock: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      sectionTitle(String(localized: "ランカーブ"))
+      RunCurveView(points: record.runCurve, unit: unit, color: profile.theme.accentColor)
+        .frame(height: 180)
+        .padding(12)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+    }
+  }
+
   // MARK: メタデータ
 
   private var metadataBlock: some View {
@@ -301,7 +314,8 @@ struct RecordDetailView: View {
       distance: record.distanceMeters,
       elapsed: record.elapsedSeconds,
       movingDuration: record.movingSeconds,
-      dropoutDuration: record.dropoutSeconds
+      dropoutDuration: record.dropoutSeconds,
+      runCurve: record.runCurve
     )
     // 記録に写真があれば 1 枚目を背景の初期値にする
     composing = ShareSnapshot(

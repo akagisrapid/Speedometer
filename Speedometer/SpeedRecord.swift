@@ -55,6 +55,8 @@ final class SpeedRecord {
   // --- 軌跡 ---
   /// 間引き済みの座標列。地図描画に使う
   var trackData: Data?
+  /// ランカーブ（RunCurveCodec）。この機能より前の記録は nil
+  var runCurveData: Data?
 
   // --- 写真 ---
   /// PHAsset のローカル識別子。画像本体はフォトライブラリに置いたまま参照する
@@ -75,6 +77,7 @@ final class SpeedRecord {
     self.dropoutSeconds = summary.dropoutDuration
     self.vehicleRaw = summary.vehicle.rawValue
     self.trackData = TrackCodec.encode(track)
+    self.runCurveData = RunCurveCodec.encode(summary.runCurve)
   }
 
   // MARK: 派生値
@@ -103,6 +106,10 @@ final class SpeedRecord {
   var track: [CLLocationCoordinate2D] {
     guard let trackData else { return [] }
     return TrackCodec.decode(trackData)
+  }
+
+  var runCurve: [RunPoint] {
+    runCurveData.map(RunCurveCodec.decode) ?? []
   }
 
   var averageSpeedMPS: Double {
@@ -144,6 +151,33 @@ enum FieldSource: String, Codable, Sendable {
   case detected  // 自動判定
   case learned  // 過去の訂正履歴から推定
   case userEdited  // ユーザーが確定
+}
+
+// MARK: - ランカーブのエンコード
+
+/// 1 点 8 バイト（距離 m・速度 m/s を Float32）。1 秒 1 点で 2 時間乗っても 60KB 弱
+enum RunCurveCodec {
+
+  static func encode(_ points: [RunPoint]) -> Data {
+    var data = Data(capacity: points.count * 8)
+    for p in points {
+      var d = Float32(p.distance)
+      var v = Float32(p.speed)
+      withUnsafeBytes(of: &d) { data.append(contentsOf: $0) }
+      withUnsafeBytes(of: &v) { data.append(contentsOf: $0) }
+    }
+    return data
+  }
+
+  static func decode(_ data: Data) -> [RunPoint] {
+    data.withUnsafeBytes { buffer in
+      (0..<buffer.count / 8).map { i in
+        RunPoint(
+          distance: Double(buffer.loadUnaligned(fromByteOffset: i * 8, as: Float32.self)),
+          speed: Double(buffer.loadUnaligned(fromByteOffset: i * 8 + 4, as: Float32.self)))
+      }
+    }
+  }
 }
 
 // MARK: - 軌跡のエンコード

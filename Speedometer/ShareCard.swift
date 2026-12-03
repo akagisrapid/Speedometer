@@ -57,6 +57,11 @@ struct ShareSnapshot: Identifiable {
 
   var headline: String { value.displayName }
 
+  /// ランカーブを画像に入れられるか
+  var hasRunCurve: Bool {
+    vehicle.showsRunCurve && (summary?.runCurve.count ?? 0) > 1
+  }
+
   /// SNS 本文の下書き
   var shareText: String {
     let trimmed = caption.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -113,6 +118,9 @@ enum ShareLayout: String, CaseIterable, Identifiable {
 struct ShareCardView: View {
   let snapshot: ShareSnapshot
   var layout: ShareLayout = .photo
+  var showsRunCurve = false
+
+  private var curveVisible: Bool { showsRunCurve && snapshot.hasRunCurve }
 
   /// Instagram / X 兼用の 4:5
   static let size = CGSize(width: 1080, height: 1350)
@@ -174,8 +182,9 @@ struct ShareCardView: View {
         captionText(40).frame(maxWidth: .infinity, alignment: .leading)
         Spacer()
         // 数値は計器の中央に出るので、別に大きく書かない
-        gauge(880, caption: snapshot.headline)
+        gauge(curveVisible ? 640 : 880, caption: snapshot.headline)
         Spacer()
+        runCurve(240)
         chips.frame(maxWidth: .infinity, alignment: .leading)
       }
 
@@ -193,6 +202,7 @@ struct ShareCardView: View {
           Spacer()
           gauge(300)
         }
+        runCurve(240)
       }
 
     case .number, .numberSegment:
@@ -203,6 +213,7 @@ struct ShareCardView: View {
         headlineText
         speedText(260)
         chips
+        runCurve(300)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -236,6 +247,21 @@ struct ShareCardView: View {
     .scaleEffect(side / base)
     .frame(width: side, height: side)
     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+  }
+
+  /// 写真の上でも読めるよう、暗い板に載せる
+  @ViewBuilder
+  private func runCurve(_ height: CGFloat) -> some View {
+    if curveVisible, let summary = snapshot.summary {
+      RunCurveView(
+        points: summary.runCurve, unit: snapshot.unit,
+        color: profile.theme.accentColor, foreground: .white.opacity(0.8), fontSize: 22
+      )
+      .frame(height: height)
+      .padding(24)
+      .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 24))
+      .padding(.top, 16)
+    }
   }
 
   /// 入力されたひとこと。空なら何も出さない
@@ -315,6 +341,7 @@ struct ShareCardView: View {
 struct ShareComposerSheet: View {
   @State var snapshot: ShareSnapshot
   @AppStorage("shareLayout") private var layout: ShareLayout = .photo
+  @AppStorage("shareRunCurve") private var showsRunCurve = false
   @State private var photoItem: PhotosPickerItem?
   @Environment(\.dismiss) private var dismiss
 
@@ -339,6 +366,11 @@ struct ShareComposerSheet: View {
           .textFieldStyle(.roundedBorder)
           .submitLabel(.done)
           .padding(.horizontal)
+
+        if snapshot.hasRunCurve {
+          Toggle(String(localized: "ランカーブを入れる"), isOn: $showsRunCurve)
+            .padding(.horizontal)
+        }
 
         if snapshot.availableValues.count > 1 {
           Picker(String(localized: "シェアする値"), selection: $snapshot.value) {
@@ -380,7 +412,7 @@ struct ShareComposerSheet: View {
         .padding(.horizontal)
 
         Button {
-          if let url = ShareCardRenderer.render(snapshot, layout: layout) {
+          if let url = ShareCardRenderer.render(snapshot, layout: layout, showsRunCurve: showsRunCurve) {
             presentShareSheet(url: url, text: snapshot.shareText)
           }
         } label: {
@@ -421,7 +453,7 @@ struct ShareComposerSheet: View {
     GeometryReader { geo in
       let size = ShareCardView.size
       let s = min(geo.size.width / size.width, geo.size.height / size.height)
-      ShareCardView(snapshot: snapshot, layout: layout)
+      ShareCardView(snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve)
         .scaleEffect(s)
         .frame(width: size.width * s, height: size.height * s)
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -450,8 +482,9 @@ enum ShareCardRenderer {
   /// ShareLink には Image ではなくファイル URL を渡したほうが
   /// 連携先アプリでの扱いが安定する。
   @MainActor
-  static func render(_ snapshot: ShareSnapshot, layout: ShareLayout) -> URL? {
-    let renderer = ImageRenderer(content: ShareCardView(snapshot: snapshot, layout: layout))
+  static func render(_ snapshot: ShareSnapshot, layout: ShareLayout, showsRunCurve: Bool) -> URL? {
+    let renderer = ImageRenderer(
+      content: ShareCardView(snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve))
     renderer.scale = 1.0  // すでに 1080pt で組んでいるので等倍でよい
     renderer.isOpaque = true
 

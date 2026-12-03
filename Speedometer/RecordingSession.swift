@@ -1,6 +1,12 @@
 import CoreLocation
 import Observation
 
+/// ランカーブの 1 点。記録開始からの距離 [m] と、その地点の速度 [m/s]（平滑化前）
+struct RunPoint: Codable, Sendable {
+    let distance: Double
+    let speed: Double
+}
+
 /// 記録区間のサマリー（すべて内部単位＝m/s, m, 秒）
 struct SessionSummary: Codable, Sendable {
     let vehicle: Vehicle
@@ -12,6 +18,8 @@ struct SessionSummary: Codable, Sendable {
     let movingDuration: TimeInterval // 停車時間を除いた時間
     /// 測位が途切れていた合計時間。長いほど距離・平均の信頼度が下がる
     let dropoutDuration: TimeInterval
+    /// 速度–距離曲線。測位 1 回につき 1 点
+    var runCurve: [RunPoint] = []
 
     /// 停車時間を含む平均速度 [m/s]
     var averageSpeed: Double {
@@ -70,6 +78,7 @@ final class RecordingSession {
 
     /// 記録中の座標列（間引き前）。保存時に TrackCodec.simplify で間引く
     private(set) var trackCoordinates: [CLLocationCoordinate2D] = []
+    private(set) var runCurve: [RunPoint] = []
 
     /// 直近の有効測位。距離の積算に使う
     private var previousLocation: CLLocation?
@@ -96,6 +105,8 @@ final class RecordingSession {
 
     func ingest(location: CLLocation, validSpeed: Double) {
         defer {
+            // 距離を積算し終えてから、その地点の速度として足す
+            runCurve.append(RunPoint(distance: distance, speed: validSpeed))
             previousLocation = location
             previousSpeed = validSpeed
         }
@@ -162,7 +173,8 @@ final class RecordingSession {
             distance: distance,
             elapsed: date.timeIntervalSince(startedAt),
             movingDuration: movingDuration,
-            dropoutDuration: dropoutDuration
+            dropoutDuration: dropoutDuration,
+            runCurve: runCurve
         )
     }
 }

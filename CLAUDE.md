@@ -7,7 +7,7 @@
 
 ## 現状
 
-- Swift ファイル 15 本はシミュレータ向けにビルドが通る（警告なし）。シミュレータでは起動確認済み、実機では未起動
+- Swift ファイル 16 本はシミュレータ向けにビルドが通る（警告なし）。シミュレータでは起動確認済み、実機では未起動
 - Xcode プロジェクトは `project.yml`（XcodeGen）から生成する
 - 実機・実走での確認は未実施（GPS 平滑化、針の重さ）
 
@@ -42,6 +42,7 @@ Speedometer/            アプリ本体
   AnalogGaugeView       Canvas による計器描画（縦向き。全乗り物共通の 1 エンジン）
   ShinkansenPanelView   新幹線の運転台風パネル（着せ替え「運転台」。横向き限定）
   ShareCard             シェア画像の合成
+  RunCurveView          ランカーブ（速度–距離曲線。自転車・鉄道のみ）
   SpeedRecord           SwiftData モデル
   SettingsView / Record*View   UI
 catalog/                路線カタログの種と生成スクリプト

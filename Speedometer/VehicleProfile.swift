@@ -22,6 +22,11 @@ enum Vehicle: String, CaseIterable, Identifiable, Codable, Sendable {
     }
   }
 
+  /// ランカーブを出すか。駅間・坂の加減速に意味がある自転車と鉄道だけ
+  var showsRunCurve: Bool {
+    self == .bicycle || self == .train || self == .shinkansen
+  }
+
   var symbolName: String {
     switch self {
     case .bicycle: "bicycle"
