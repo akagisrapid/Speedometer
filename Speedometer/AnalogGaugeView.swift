@@ -248,6 +248,89 @@ struct DigitalGaugeView: View {
   }
 }
 
+// MARK: - 8 セグ表示
+
+/// 7 セグメント LED 風の数字表示。消灯セグメント "888" を下に敷いて実物らしく見せる。
+/// 色は乗り物のアクセント色。白い文字盤の乗り物でも LED らしく黒い枠に出す
+struct SegmentGaugeView: View {
+  let speedMPS: Double
+  let unit: SpeedUnit
+  let profile: VehicleProfile
+  var isStale: Bool = false
+
+  var body: some View {
+    let digits = unit.formattedInteger(fromMetersPerSecond: speedMPS)
+    GeometryReader { geo in
+      let size = min(
+        geo.size.width / SegmentDigits.width(of: digits, size: 1), geo.size.height * 0.6)
+      VStack(alignment: .trailing, spacing: 8) {
+        SegmentDigits(digits: digits, size: size, color: profile.theme.accentColor)
+        Text(unit.symbol)
+          .font(.system(size: 28, weight: .medium))
+          .foregroundStyle(.white.opacity(0.7))
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    .padding(28)
+    .background(Color(white: 0.05), in: RoundedRectangle(cornerRadius: 28))
+    .opacity(isStale ? 0.45 : 1.0)
+    .accessibilityElement()
+    .accessibilityLabel(Text(profile.vehicle.displayName))
+    .accessibilityValue(
+      Text("\(unit.formattedInteger(fromMetersPerSecond: speedMPS)) \(unit.accessibleName)"))
+  }
+}
+
+/// 7 セグの数字列。速度計の 8 セグ表示とシェア画像で共用する
+struct SegmentDigits: View {
+  let digits: String
+  /// フォントサイズ [pt]
+  let size: CGFloat
+  let color: Color
+  /// 最低桁数。足りない上位桁は消灯の "8" で埋める
+  var minCells = 3
+
+  /// "8" 1 桁の幅をフォントサイズ 1pt あたりで測っておく。
+  /// このフォントは "1" が細いので、桁ごとに "8" の幅の枠を作って右寄せで重ねる
+  private static let font = "DBLCDTempBlack"  // iOS 内蔵の LCD 風フォント
+  private static let digitWidthPerPoint: CGFloat = {
+    guard let f = UIFont(name: font, size: 100) else { return 0.6 }
+    return ("8" as NSString).size(withAttributes: [.font: f]).width / 100
+  }()
+
+  /// 指定サイズで描いたときの全体の幅
+  static func width(of digits: String, size: CGFloat, minCells: Int = 3) -> CGFloat {
+    digitWidthPerPoint * size * CGFloat(max(minCells, digits.count))
+  }
+
+  var body: some View {
+    let chars = Array(digits)
+    // 左を空き桁で埋めて右詰めにする
+    let padded: [Character?] =
+      Array(repeating: nil, count: max(0, minCells - chars.count)) + chars
+    HStack(spacing: 0) {
+      ForEach(padded.indices, id: \.self) { i in
+        ZStack(alignment: .trailing) {
+          Text(verbatim: "8").foregroundStyle(color.opacity(0.12))
+          if let d = padded[i] {
+            Text(String(d))
+              .foregroundStyle(color)
+              .shadow(color: color.opacity(0.6), radius: size * 0.04)
+          }
+        }
+        .frame(width: size * Self.digitWidthPerPoint, alignment: .trailing)
+      }
+    }
+    .font(.custom(Self.font, size: size))
+  }
+}
+
+#Preview("8セグ") {
+  SegmentGaugeView(speedMPS: 88 / 3.6, unit: .kmh, profile: .car)
+    .frame(height: 320)
+    .padding()
+}
+
 #Preview("新幹線") {
   AnalogGaugeView(
     speedMPS: 320 / 3.6,

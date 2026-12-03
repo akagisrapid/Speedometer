@@ -1,9 +1,10 @@
-import PhotosUI
 import SwiftData
 import SwiftUI
 
 enum GaugeStyle: String, CaseIterable, Identifiable {
   case analog, digital
+  /// 7 セグメント LED 風の数字。全乗り物
+  case segment
   /// 実物の運転台を模した計器。横向き・専用 View がある乗り物だけ
   case cab
   /// 平成の日本車風の白文字盤。車だけ
@@ -13,6 +14,7 @@ enum GaugeStyle: String, CaseIterable, Identifiable {
     switch self {
     case .analog: String(localized: "アナログ")
     case .digital: String(localized: "デジタル")
+    case .segment: String(localized: "8セグ")
     case .cab: String(localized: "運転台")
     case .heisei: String(localized: "平成")
     }
@@ -33,11 +35,12 @@ struct SpeedometerScreen: View {
   private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
 
   @State private var finishedSummary: SessionSummary?
+  /// 直前に保存した記録。記録結果シートでメモを書き込む先
+  @State private var finishedRecord: SpeedRecord?
   @State private var selectedMetric: SummaryMetric = .maxSpeed
 
-  @State private var photoItem: PhotosPickerItem?
-  @State private var photo: UIImage?
-  @State private var shareURL: URL?
+  /// シェア画面に渡すスナップショット（ボタンを押した瞬間の値）
+  @State private var composing: ShareSnapshot?
 
   private var profile: VehicleProfile { .profile(for: vehicle) }
   private var isRecording: Bool { tracker.session != nil }
@@ -48,7 +51,7 @@ struct SpeedometerScreen: View {
   /// 運転台風は横向きの新幹線だけ、時代の計器はその乗り物だけで選べる
   private func isAvailable(_ style: GaugeStyle) -> Bool {
     switch style {
-    case .analog, .digital: true
+    case .analog, .digital, .segment: true
     case .cab: vehicle == .shinkansen && verticalSizeClass == .compact
     case .heisei: vehicle == .car
     }
@@ -71,17 +74,15 @@ struct SpeedometerScreen: View {
         portraitContent
       }
     }
-    .onChange(of: photoItem) { _, item in
-      Task { await loadPhoto(item) }
-    }
     .sheet(item: $finishedSummary) { summary in
       SessionResultSheet(
         summary: summary,
+        record: finishedRecord,
         unit: unit,
-        photo: photo,
         selectedMetric: $selectedMetric
       )
     }
+    .sheet(item: $composing) { ShareComposerSheet(snapshot: $0) }
     .onAppear {
       tracker.profile = profile
       tracker.start()
@@ -214,6 +215,13 @@ struct SpeedometerScreen: View {
           profile: profile,
           peakMPS: tracker.session?.maxSpeed,
           caption: vehicle.displayName,
+          isStale: tracker.fixState == .lost
+        )
+      case .segment:
+        SegmentGaugeView(
+          speedMPS: tracker.speed,
+          unit: unit,
+          profile: profile,
           isStale: tracker.fixState == .lost
         )
       case .digital:
@@ -368,7 +376,6 @@ struct SpeedometerScreen: View {
         Picker(String(localized: "単位"), selection: $unitRaw) {
           ForEach(SpeedUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
         }
-        PhotosPicker(String(localized: "写真を選ぶ"), selection: $photoItem, matching: .images)
       } label: {
         Image(systemName: "ellipsis.circle")
       }
@@ -382,13 +389,14 @@ struct SpeedometerScreen: View {
       let summary = session.finish()
       tracker.session = nil
 
-      // 端末に保存する。AT Protocol への公開は記録詳細から任意で行う
+      // 端末に保存する
       let track = TrackCodec.simplify(session.trackCoordinates)
       let record = SpeedRecord(summary: summary, track: track)
       modelContext.insert(record)
       try? modelContext.save()
 
       selectedMetric = .maxSpeed
+      finishedRecord = record
       finishedSummary = summary
     } else {
       tracker.session = RecordingSession(vehicle: vehicle)
@@ -396,25 +404,16 @@ struct SpeedometerScreen: View {
   }
 
   private func shareInstant() {
-    let snapshot = ShareSnapshot(
-      kind: .instant(speedMPS: tracker.speed),  // 押した瞬間の値で固定
+    // 押した瞬間の値で固定する。記録中ならその時点までの集計も渡し、シェア画面で選べるようにする
+    composing = ShareSnapshot(
       vehicle: vehicle,
       unit: unit,
-      photo: photo,
+      currentSpeedMPS: tracker.speed,
+      summary: tracker.session?.finish(),
+      value: .current,
+      photo: nil,
       capturedAt: .now
     )
-    shareURL = ShareCardRenderer.render(snapshot)
-    if let shareURL {
-      presentShareSheet(url: shareURL, text: snapshot.shareText)
-    }
-  }
-
-  private func loadPhoto(_ item: PhotosPickerItem?) async {
-    guard let item,
-      let data = try? await item.loadTransferable(type: Data.self),
-      let image = UIImage(data: data)
-    else { return }
-    photo = image
   }
 }
 
@@ -422,12 +421,14 @@ struct SpeedometerScreen: View {
 
 struct SessionResultSheet: View {
   let summary: SessionSummary
+  /// 保存済みの記録。メモはここに書き込む（公開はしない）
+  let record: SpeedRecord?
   let unit: SpeedUnit
-  let photo: UIImage?
   @Binding var selectedMetric: SummaryMetric
 
   @Environment(\.dismiss) private var dismiss
-  @State private var shareURL: URL?
+  @Environment(\.modelContext) private var modelContext
+  @State private var composing: ShareSnapshot?
 
   var body: some View {
     NavigationStack {
@@ -478,19 +479,22 @@ struct SessionResultSheet: View {
           .multilineTextAlignment(.center)
         }
 
+        if let record {
+          RecordNoteField(record: record)
+        }
+
         Spacer()
 
         Button {
-          let snapshot = ShareSnapshot(
-            kind: .session(summary: summary, metric: selectedMetric),
+          composing = ShareSnapshot(
             vehicle: summary.vehicle,
             unit: unit,
-            photo: photo,
+            currentSpeedMPS: nil,
+            summary: summary,
+            value: .summary(selectedMetric),
+            photo: nil,
             capturedAt: summary.endedAt
           )
-          if let url = ShareCardRenderer.render(snapshot) {
-            presentShareSheet(url: url, text: snapshot.shareText)
-          }
         } label: {
           Label(String(localized: "シェア"), systemImage: "square.and.arrow.up")
             .frame(maxWidth: .infinity)
@@ -500,10 +504,14 @@ struct SessionResultSheet: View {
       }
       .padding()
       .navigationTitle(String(localized: "記録結果"))
+      .sheet(item: $composing) { ShareComposerSheet(snapshot: $0) }
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(String(localized: "閉じる")) { dismiss() }
+          Button(String(localized: "閉じる")) {
+            try? modelContext.save()
+            dismiss()
+          }
         }
       }
     }
@@ -517,8 +525,10 @@ func presentShareSheet(url: URL, text: String) {
   guard
     let scene = UIApplication.shared.connectedScenes
       .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
-    let root = scene.keyWindow?.rootViewController
+    var root = scene.keyWindow?.rootViewController
   else { return }
+  // シート表示中はルートから出せないので、いちばん手前の画面から出す
+  while let presented = root.presentedViewController { root = presented }
 
   let vc = UIActivityViewController(activityItems: [url, text], applicationActivities: nil)
   // iPad 対応

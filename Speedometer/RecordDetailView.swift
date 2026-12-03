@@ -8,16 +8,9 @@ struct RecordDetailView: View {
   @Bindable var record: SpeedRecord
   let unit: SpeedUnit
 
-  @Environment(\.modelContext) private var context
-  @Environment(ATAccount.self) private var account
   @State private var selectedMetric: SummaryMetric = .maxSpeed
-  @State private var isEditing = false
   @State private var photos: [UIImage] = []
-
-  @State private var showingPublish = false
-  @State private var confirmingUnpublish = false
-  @State private var publishError: String?
-  @State private var isUnpublishing = false
+  @State private var composing: ShareSnapshot?
 
   private var profile: VehicleProfile { .profile(for: record.vehicle) }
 
@@ -37,17 +30,13 @@ struct RecordDetailView: View {
         if !record.track.isEmpty { mapBlock }
         metadataBlock
         if !photos.isEmpty { photoStrip }
-        if let note = record.note, !note.isEmpty { noteBlock(note) }
-        publishBlock
+        noteBlock
       }
       .padding()
     }
     .navigationTitle(record.lineName ?? record.vehicle.displayName)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        Button(String(localized: "編集")) { isEditing = true }
-      }
       ToolbarItem(placement: .topBarTrailing) {
         Button {
           share()
@@ -56,107 +45,8 @@ struct RecordDetailView: View {
         }
       }
     }
-    .sheet(isPresented: $isEditing) {
-      // catalog は環境から注入する想定
-      Text(String(localized: "詳細を編集"))
-    }
-    .sheet(isPresented: $showingPublish) {
-      PublishSheet(record: record, unit: unit)
-    }
-    .confirmationDialog(
-      String(localized: "公開を取り消しますか？"),
-      isPresented: $confirmingUnpublish,
-      titleVisibility: .visible
-    ) {
-      Button(String(localized: "公開を取り消す"), role: .destructive) { unpublish() }
-      Button(String(localized: "キャンセル"), role: .cancel) {}
-    } message: {
-      Text(String(localized: "あなたのリポジトリから削除します。端末の記録は残ります。すでに他のサービスが取得した複製は消せません。"))
-    }
+    .sheet(item: $composing) { ShareComposerSheet(snapshot: $0) }
     .task { await loadPhotos() }
-  }
-
-  // MARK: AT Protocol
-
-  private var publishBlock: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      sectionTitle(String(localized: "AT Protocol"))
-
-      VStack(alignment: .leading, spacing: 10) {
-        if record.isPublished {
-          Label {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(String(localized: "公開中"))
-              if let date = record.publishedAt {
-                Text(date.formatted(date: .abbreviated, time: .shortened))
-                  .font(.caption)
-                  .foregroundStyle(.secondary)
-              }
-              Text(
-                record.publishedWithTrack
-                  ? String(localized: "経路あり")
-                  : String(localized: "経路なし")
-              )
-              .font(.caption)
-              .foregroundStyle(.secondary)
-            }
-          } icon: {
-            Image(systemName: "globe")
-          }
-
-          if let uri = record.atURI {
-            Text(uri)
-              .font(.caption2.monospaced())
-              .foregroundStyle(.tertiary)
-              .textSelection(.enabled)
-              .lineLimit(2)
-          }
-
-          HStack {
-            Button(String(localized: "内容を更新")) { showingPublish = true }
-              .buttonStyle(.bordered)
-            Button(String(localized: "公開を取り消す"), role: .destructive) {
-              confirmingUnpublish = true
-            }
-            .buttonStyle(.bordered)
-            .disabled(isUnpublishing)
-          }
-        } else {
-          Text(String(localized: "この記録は端末内にだけ保存されています。"))
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-          Button {
-            showingPublish = true
-          } label: {
-            Label(String(localized: "AT Protocol に公開"), systemImage: "globe")
-          }
-          .buttonStyle(.borderedProminent)
-        }
-
-        if let publishError {
-          Text(publishError)
-            .font(.caption)
-            .foregroundStyle(.red)
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(12)
-      .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
-    }
-  }
-
-  private func unpublish() {
-    isUnpublishing = true
-    publishError = nil
-    Task {
-      defer { isUnpublishing = false }
-      do {
-        try await RidePublisher(account: account).unpublish(record)
-        try? context.save()
-      } catch {
-        publishError = error.localizedDescription
-      }
-    }
   }
 
   // MARK: 速度計
@@ -362,14 +252,10 @@ struct RecordDetailView: View {
     }
   }
 
-  private func noteBlock(_ note: String) -> some View {
+  private var noteBlock: some View {
     VStack(alignment: .leading, spacing: 8) {
       sectionTitle(String(localized: "メモ"))
-      Text(note)
-        .font(.subheadline)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+      RecordNoteField(record: record)
     }
   }
 
@@ -417,15 +303,35 @@ struct RecordDetailView: View {
       movingDuration: record.movingSeconds,
       dropoutDuration: record.dropoutSeconds
     )
-    let snapshot = ShareSnapshot(
-      kind: .session(summary: summary, metric: selectedMetric),
+    // 記録に写真があれば 1 枚目を背景の初期値にする
+    composing = ShareSnapshot(
       vehicle: record.vehicle,
       unit: unit,
+      currentSpeedMPS: nil,
+      summary: summary,
+      value: .summary(selectedMetric),
       photo: photos.first,
       capturedAt: record.endedAt
     )
-    if let url = ShareCardRenderer.render(snapshot) {
-      presentShareSheet(url: url, text: snapshot.shareText)
-    }
+  }
+}
+
+// MARK: - メモ入力
+
+/// 記録に保存するメモ。
+/// シェア画面の「ひとこと」とは別物（あちらは画像に入れるだけで保存しない）
+struct RecordNoteField: View {
+  @Bindable var record: SpeedRecord
+
+  var body: some View {
+    TextField(
+      String(localized: "メモ"),
+      text: Binding($record.note, replacingNilWith: ""),
+      axis: .vertical
+    )
+    .lineLimit(2...6)
+    .font(.subheadline)
+    .padding(12)
+    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
   }
 }

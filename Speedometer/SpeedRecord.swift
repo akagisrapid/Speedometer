@@ -53,31 +53,16 @@ final class SpeedRecord {
   var endStation: String?
 
   // --- 軌跡 ---
-  /// 間引き済みの座標列。地図描画と公開時の経路に使う
+  /// 間引き済みの座標列。地図描画に使う
   var trackData: Data?
 
   // --- 写真 ---
   /// PHAsset のローカル識別子。画像本体はフォトライブラリに置いたまま参照する
   var photoAssetIdentifiers: [String] = []
 
-  // --- メモ（端末内のみ。AT Protocol には公開しない）---
+  // --- メモ ---
   var note: String?
 
-  // --- AT Protocol 公開状態 ---
-  /// 公開済みレコードの at:// URI。nil なら未公開
-  var atURI: String?
-  var atCID: String?
-  /// 初回公開日時。レコードの createdAt に使い、更新しても変えない
-  var publishedAt: Date?
-  /// 最後に公開した内容に経路を含めたか
-  var publishedWithTrack: Bool = false
-  /// 最後に公開した経路が端点を削ったものか。経路なしなら false
-  var publishedTrackTrimmed: Bool = false
-  /// 端点を削る半径 [m]。初回のプレビュー時に乱数で決め、以後は同じ値を使う。
-  /// 毎回変えると、複数回の公開を重ねて削った範囲の中心（自宅）を推定されやすくなる
-  var trimRadiusMeters: Double?
-
-  var isPublished: Bool { atURI != nil }
 
   init(summary: SessionSummary, track: [CLLocationCoordinate2D]) {
     self.startedAt = summary.startedAt

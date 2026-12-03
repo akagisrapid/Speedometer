@@ -44,7 +44,7 @@ Strava との比較では鉄道が空いているが、App Store の速度計ア
 3. **新幹線で信頼できる最高速度** — 測位ロスト処理と「欠損あり」表示を正直に出す
 4. **速度と台帳を 1 枚にしたシェア画像**
 5. **広告なし・買い切り**
-6. AT Protocol での公開 — Bluesky 層向けの付加価値。一般向けの売りにはしない
+6. AT Protocol での公開 — 2026-12-03 に一旦削除（5b 章）。他のユーザーの記録を見る機能を作るなら復活させる
 
 ### 道路の乗り物（自転車・バイク・車）
 
@@ -89,11 +89,9 @@ Strava との比較では鉄道が空いているが、App Store の速度計ア
 | 列車名 | **手入力** | ODPTのリアルタイム列車特定は新幹線で実質不可 |
 | 乗りつぶし地図 | **作らない** | — |
 | 競技性 | **持たせない** | 速度は車両性能であってユーザーの腕前ではない |
-| 優先順位 | **速度計としての機能が最優先** | 記録・公開・路線入力は速度計の上に載る付加機能 |
-| 記録の保存 | **端末（SwiftData）が正、AT Protocol は任意の公開先** | AT Protocol のデータはすべて公開。速度計と記録はサインインなし・オフラインで完結させる |
-| 公開する経路 | **公開時に選ぶ。初期値は鉄道はそのまま、自転車・バイク・車は端点を削る** | 乗降駅は公共の場所で記録の意味そのもの。道路の乗り物は自宅から出発しがち |
-| AT Protocol の認証 | **まず App Password、配布前に OAuth** | Swift の OAuth は自前実装が要る（PAR・PKCE・DPoP） |
-| NSID | **仮置き `com.example.speedometer.ride`** | ドメイン未取得。配布前に必ず差し替える |
+| 優先順位 | **速度計としての機能が最優先** | 記録・路線入力は速度計の上に載る付加機能 |
+| 記録の保存 | **端末（SwiftData）のみ** | 速度計と記録はサインインなし・オフラインで完結させる |
+| AT Protocol での公開 | **一旦削除（2026-12-03）** | 自分の記録を書き出すだけでは使い道が薄い。他のユーザーの記録を見る機能を作るなら復活させる（5b 章） |
 
 ---
 
@@ -107,13 +105,10 @@ Strava との比較では鉄道が空いているが、App Store の速度計ア
 │  RecordDetailsEditor 路線・列車の入力      │
 │  AnalogGaugeView     計器描画（Canvas）    │
 │  ShareCard           シェア画像の合成       │
-│  PublishSheet        公開前の確認           │
-│  AccountSettingsView 設定・サインイン       │
+│  SettingsView        設定                 │
 ├─ ロジック層（UI非依存）──────────────────┤
 │  SpeedTracker        CoreLocation・平滑化  │
 │  RecordingSession    区間記録・軌跡収集     │
-│  TrackPrivacy        端点トリミング・Polyline │
-│  ATAccount / RidePublisher  AT Protocol    │
 │  RailwayCatalog      路線・駅データ         │
 │  SuggestionEngine    候補の組み立て         │
 ├─ モデル層 ─────────────────────────────┤
@@ -141,13 +136,8 @@ Strava との比較では鉄道が空いているが、App Store の速度計ア
 | `RailwayCatalog.swift` | 路線・駅カタログと候補提示 | 作成済 |
 | `RecordDetailsEditor.swift` | 路線・列車の入力UI | 作成済・**未接続** |
 | `RecordListView.swift` | 記録一覧 | 作成済 |
-| `RecordDetailView.swift` | 記録詳細・公開状態 | 作成済 |
-| `TrackPrivacy.swift` | 端点トリミング方針・Polyline エンコード | 作成済（手順は Python で検証済） |
-| `RideRecordPayload.swift` | 公開レコードの型と変換・`ATConfig` | 作成済 |
-| `ATProtoClient.swift` | XRPC・ハンドル解決・セッション・公開/取消 | 作成済・**実機未確認** |
-| `PublishSheet.swift` | 公開前の確認（経路の地図プレビュー付き） | 作成済 |
-| `AccountSettingsView.swift` | 設定タブ・App Password サインイン | 作成済 |
-| `lexicons/com.example.speedometer.ride.json` | レコードの Lexicon | 作成済（仮 NSID） |
+| `RecordDetailView.swift` | 記録詳細・メモ | 作成済 |
+| `SettingsView.swift` | 設定タブ（単位・出典） | 作成済 |
 | `catalog/lines.seed.json` | 路線カタログ（59路線・車両形式なし） | 作成済・**未検証** |
 | `catalog/build_catalog.py` | N02 → stations.json | 作成済・ダミーデータで動作確認済 |
 
@@ -251,7 +241,9 @@ N02 の路線名は正式（登録）名称なので、利用者の呼称とず�
 
 ---
 
-## 5b. AT Protocol での記録の公開
+## 5b. AT Protocol での記録の公開（一旦削除）
+
+> 2026-12-03 にコードを削除した。削除前のコード（`ATProtoClient` / `PublishSheet` / `RideRecordPayload` / `TrackPrivacy` / `lexicons/`）は削除コミットの親から復元できる。他のユーザーがシェアした記録を見る機能を作るなら復活させる。以下は当時の設計で、復活時の出発点として残す。
 
 ### 前提：公開データしかない
 
@@ -315,8 +307,6 @@ ATAccount の `signIn` とトークン付与の部分だけを差し替える設
 - [ ] `AnalogGaugeView` の見た目確認（針オフセットの計算は机上で確認済み。Preview での目視は未実施）
 - [ ] 270°スケールでの目盛りラベル位置
 - [ ] **ビルドが一度も通っていない**（作業環境に Swift がない）。最初のビルドで型エラーが出る前提で見る
-- [ ] AT Protocol への書き込みをテスト用アカウントで確認（サインイン → 公開 → 更新 → 取り消し）
-- [ ] 自分の PDS（bsky.social 以外）でもサインインできるか
 - [ ] `build_catalog.py` を実データ（N02 GeoJSON）で実行 → `report.md` 確認
 - [ ] `range` の区間切り出しが湾曲路線で取りこぼさないか
 
@@ -329,10 +319,6 @@ ATAccount の `signIn` とトークン付与の部分だけを差し替える設
 
 ### 未実装
 
-- [ ] **ドメイン取得 → NSID 差し替え**（`ATConfig.rideCollection` と Lexicon ファイル名・id）。配布前に必須
-- [ ] **OAuth 認証**（5b 章）。配布前に必須
-- [ ] Lexicon をネットワークに公開する（NSID のドメインの DNS に登録）
-- [ ] 記録終了直後のシートから公開できる導線（今は記録詳細からのみ）
 - [ ] `readings.json`（駅名の読みがな。N02 に含まれない）
 - [ ] String Catalog（`.xcstrings`）による i18n
 - [ ] バックグラウンド記録（Background Modes + `allowsBackgroundLocationUpdates`）
@@ -343,6 +329,7 @@ ATAccount の `signIn` とトークン付与の部分だけを差し替える設
 - [ ] **ランカーブ** — 記録詳細に速度–距離曲線（Swift Charts）。軌跡の保存形式に時刻か速度を足す必要がある（1 章「特徴にする順」）
 - [ ] watchOS 版（自転車・バイクで手元表示）
 - [ ] 統計画面（路線別の乗車回数、車両形式ごとの記録、同区間の再訪比較）
+- [ ] 他のユーザーがシェアした記録を見る（AT Protocol を復活させる場合。5b 章）
 - [ ] Strava 連携（自転車アクティビティを読み込んでアナログ計器カードを生成する StatShot 型ポジション）
 
 ---
@@ -384,12 +371,11 @@ Info.plist のキーは `project.yml` の `INFOPLIST_KEY_*` で設定してい�
 
 ## 9. 再開時の推奨手順
 
-速度計を先に固め、公開機能はその後に載せる。
+速度計を先に固める。
 
 1. `xcodegen generate` で Xcode プロジェクトを生成（`project.yml`。手順はリポジトリ直下の `CLAUDE.md`）
 2. ビルドを通す（型エラーはここで出し切る）
 3. `AnalogGaugeView` の Preview で新幹線・在来線を並べて針とラベル位置を確認・調整
 4. 実機で速度計を動かし、GPS 平滑化と針の重さを実走で調整
 5. 区間記録 → 記録一覧に保存されるところまで確認
-6. テスト用の AT Protocol アカウントでアプリパスワードを作り、公開 → 更新 → 取り消しを確認（仮 NSID のレコードは本番アカウントに書かない）
-7. 国土数値情報 N02 で `build_catalog.py` を実行し、`RecordDetailsEditor` を接続
+6. 国土数値情報 N02 で `build_catalog.py` を実行し、`RecordDetailsEditor` を接続

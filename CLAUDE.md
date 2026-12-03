@@ -1,15 +1,15 @@
 # Speedometer
 
 乗り物の速度を GPS で計測し、乗り物ごとに雰囲気の違うアナログ速度計で表示し、記録・シェアする iOS アプリ。
-**速度計としての機能が最優先。** 記録・AT Protocol への公開・路線入力は、速度計の上に載る付加機能として扱う。
+**速度計としての機能が最優先。** 記録・路線入力は、速度計の上に載る付加機能として扱う。
 
 企画・設計の詳細と、なぜそう決めたかは `docs/PROJECT.md` にある。設計判断に迷ったら先に読むこと。
 
 ## 現状
 
-- Swift ファイル 18 本はシミュレータ向けにビルドが通る（警告なし）。ただしシミュレータでも実機でも、まだ一度も起動していない
+- Swift ファイル 15 本はシミュレータ向けにビルドが通る（警告なし）。シミュレータでは起動確認済み、実機では未起動
 - Xcode プロジェクトは `project.yml`（XcodeGen）から生成する
-- 実機・実走での確認は未実施（GPS 平滑化、針の重さ、AT Protocol への書き込み）
+- 実機・実走での確認は未実施（GPS 平滑化、針の重さ）
 
 ## ビルド
 
@@ -26,7 +26,8 @@ xcodebuild -project Speedometer.xcodeproj -scheme Speedometer \
 ## 技術スタック
 
 - iOS 17+ / SwiftUI / SwiftData / CoreLocation / MapKit
-- 外部パッケージなし（AT Protocol も `URLSession` で自前実装。理由は PROJECT.md 8章）
+- 外部パッケージなし
+- 記録は端末の SwiftData だけに保存する。AT Protocol での公開は一旦削除した（復活の判断材料は PROJECT.md 5b 章）
 - 国土数値情報 N02 から駅データを作る Python スクリプト（`catalog/`）
 
 ## 構成
@@ -42,11 +43,7 @@ Speedometer/            アプリ本体
   ShinkansenPanelView   新幹線の運転台風パネル（着せ替え「運転台」。横向き限定）
   ShareCard             シェア画像の合成
   SpeedRecord           SwiftData モデル
-  TrackPrivacy          公開時の経路の端点トリミング・Polyline
-  RideRecordPayload     AT Protocol に書くレコードの型
-  ATProtoClient         XRPC・ハンドル解決・セッション・公開/取消
-  PublishSheet / AccountSettingsView / Record*View   UI
-lexicons/               AT Protocol のレコード定義（NSID は仮）
+  SettingsView / Record*View   UI
 catalog/                路線カタログの種と生成スクリプト
 docs/                   設計資料
 ```
@@ -66,15 +63,6 @@ docs/                   設計資料
 - 専用 View でも速度は `SpeedTracker` の値をそのまま使い、単位変換は `SpeedUnit` を通す（平滑化や単位を View 側で持たない）
 - `CLLocationManager.activityType` は乗り物に連動させる（精度に効く）
 
-### AT Protocol
-- **端末の SwiftData が正**。AT Protocol はユーザーが選んだ記録だけを書き出す公開先。速度計と記録はサインインなし・オフラインで完結すること
-- AT Protocol のデータは**すべて公開**され、消しても他所の複製は消せない。公開する内容を増やす変更は慎重に
-- 公開しないもの：**メモ・写真**
-- 経路：公開画面で「そのまま／端点を削る／含めない」を選ぶ（`TrackPublishMode`）。初期値は電車・新幹線がそのまま、自転車・バイク・車が削る。削るときは始点終点から半径 400〜800m。**半径は記録ごとに乱数で決めて保存し、再公開でも同じ値を使う**（固定半径だと自宅を割り出せる）
-- レコードの数値は**整数のみ**（データモデルが浮動小数点数を扱えない）。速度は mm/s、座標は Encoded Polyline 文字列
-- NSID は仮の `com.example.speedometer.ride`（`ATConfig.rideCollection`）。**動作確認はテスト用アカウントで行う**。本番アカウントに仮 NSID のレコードを書かない
-- 認証は現在 App Password。配布前に OAuth へ移行する（`ATAccount` の中だけ差し替える設計）
-
 ### UI
 - 走行中（2.5 m/s 以上）はシェア操作を無効にする
 - シェアボタンを押した瞬間の値で `ShareSnapshot` を固定する
@@ -92,7 +80,6 @@ docs/                   設計資料
 2. `AnalogGaugeView` の Preview で新幹線・在来線の針とラベル位置を確認
 3. 実機で速度計を動かし、平滑化と針の重さを調整
 4. 区間記録 → 一覧に保存されるところまで確認
-5. テスト用アカウントで AT Protocol への公開 → 更新 → 取り消しを確認
-6. N02 で `catalog/build_catalog.py` を実行し、`RecordDetailsEditor` を接続
+5. N02 で `catalog/build_catalog.py` を実行し、`RecordDetailsEditor` を接続
 
 未着手・要検証の一覧は `docs/PROJECT.md` 6章。

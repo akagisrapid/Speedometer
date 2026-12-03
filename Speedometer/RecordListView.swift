@@ -37,15 +37,9 @@ struct RecordListView: View {
     @AppStorage("speedUnit") private var unitRaw: String = SpeedUnit.deviceDefault.rawValue
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
 
-    @Environment(ATAccount.self) private var account
-
     @State private var filter: RecordFilter = .all
     @State private var sort: RecordSort = .newest
     @State private var searchText = ""
-
-    /// 削除しようとしている記録のうち、公開済みのものを含むとき確認を出す
-    @State private var pendingDeletion: [SpeedRecord] = []
-    @State private var confirmingDeletion = false
 
     var body: some View {
         NavigationStack {
@@ -91,23 +85,6 @@ struct RecordListView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .confirmationDialog(String(localized: "公開済みの記録が含まれています"),
-                            isPresented: $confirmingDeletion,
-                            titleVisibility: .visible) {
-            if account.isSignedIn {
-                Button(String(localized: "公開も取り消して削除"), role: .destructive) {
-                    deleteIncludingPublished()
-                }
-            }
-            Button(String(localized: "端末からのみ削除"), role: .destructive) {
-                deleteLocally(pendingDeletion)
-            }
-            Button(String(localized: "キャンセル"), role: .cancel) {
-                pendingDeletion = []
-            }
-        } message: {
-            Text(String(localized: "端末から削除しても、AT Protocol に公開した記録は残ります。"))
-        }
     }
 
     // MARK: 通算
@@ -290,38 +267,10 @@ struct RecordListView: View {
     }
 
     private func delete(_ offsets: IndexSet, in records: [SpeedRecord]) {
-        let targets = offsets.map { records[$0] }
-        if targets.contains(where: \.isPublished) {
-            pendingDeletion = targets
-            confirmingDeletion = true
-        } else {
-            deleteLocally(targets)
-        }
-    }
-
-    private func deleteLocally(_ targets: [SpeedRecord]) {
-        for record in targets {
-            context.delete(record)
+        for index in offsets {
+            context.delete(records[index])
         }
         try? context.save()
-        pendingDeletion = []
-    }
-
-    private func deleteIncludingPublished() {
-        let targets = pendingDeletion
-        Task {
-            let publisher = RidePublisher(account: account)
-            var failed: [SpeedRecord] = []
-            for record in targets where record.isPublished {
-                do {
-                    try await publisher.unpublish(record)
-                } catch {
-                    failed.append(record)
-                }
-            }
-            // 公開の取り消しに失敗したものは端末にも残し、あとで詳細画面から再試行できるようにする
-            deleteLocally(targets.filter { record in !failed.contains { $0 === record } })
-        }
     }
 }
 
