@@ -12,6 +12,7 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     DEVELOPMENT_TEAM: TPXR4FNVUK
+    APP_NAME: Speedoshare              # ホーム画面・.app の名前。ターゲット名・モジュール名・Bundle ID はコードネームのまま
     CODE_SIGN_STYLE: Automatic
 targets:
   Speedometer:
@@ -29,6 +30,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: shuya.Speedometer
+        PRODUCT_NAME: $(APP_NAME)
+        PRODUCT_MODULE_NAME: Speedometer
+        INFOPLIST_KEY_CFBundleDisplayName: $(APP_NAME)
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"

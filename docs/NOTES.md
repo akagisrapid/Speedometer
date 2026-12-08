@@ -1,4 +1,4 @@
-# Speedometer — セットアップと設計メモ
+# Speedoshare（コードネーム Speedometer）— セットアップと設計メモ
 
 対象: iOS 17+ / Swift 5.9+ / SwiftUI
 
