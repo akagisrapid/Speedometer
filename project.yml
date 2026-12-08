@@ -1,8 +1,9 @@
 # XcodeGen の設定。`xcodegen generate` で Speedometer.xcodeproj を作る。
-# .xcodeproj は生成物なので git に入れない（.gitignore 参照）。ファイルを足したら generate し直す。
+# Xcode Cloud がそのままビルドできるよう、生成した .xcodeproj と Info.plist もコミットする。
+# ファイルを足したら generate し直して、生成物ごとコミットする。
 name: Speedometer
 options:
-  bundleIdPrefix: com.example        # TODO: 自分の Apple Developer のプレフィックスに変える
+  bundleIdPrefix: shuya
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -10,7 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    DEVELOPMENT_TEAM: ""             # TODO: Team ID を入れる（実機に入れるときに必要）
+    DEVELOPMENT_TEAM: TPXR4FNVUK
+    CODE_SIGN_STYLE: Automatic
 targets:
   Speedometer:
     type: application
@@ -26,12 +28,21 @@ targets:
         CFBundleAllowMixedLocalizations: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.speedometer
+        PRODUCT_BUNDLE_IDENTIFIER: shuya.Speedometer
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: 走行中の速度を計測するために位置情報を使用します。
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: シェア画像に添付する写真を選ぶために使用します。
+schemes:
+  # Xcode Cloud は共有スキーム（xcshareddata）しか見ない
+  Speedometer:
+    build:
+      targets:
+        Speedometer: all
+    archive:
+      config: Release

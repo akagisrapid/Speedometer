@@ -21,7 +21,9 @@ xcodebuild -project Speedometer.xcodeproj -scheme Speedometer \
 ```
 
 ビルドだけなら generic でよい（SDK と同じ iOS のシミュレータが無くても通る）。シミュレータで起動するときは `xcrun simctl list devices available` で名前を確認して `platform=iOS Simulator,name=<名前>` を指定する。
-ファイルを追加・削除したら `xcodegen generate` をやり直す。`.xcodeproj` と `Speedometer/Info.plist` は生成物なのでコミットしない（Info.plist の中身は `project.yml` の `info:` に書く）。
+ファイルを追加・削除したら `xcodegen generate` をやり直し、生成された `.xcodeproj` と `Speedometer/Info.plist` も一緒にコミットする（Xcode Cloud がそのままビルドするため）。手で編集せず、設定は `project.yml` に書く。
+
+TestFlight は `main` を `staging/<バージョン>` に push して配信する（`testflight` スキル）。
 
 ## 技術スタック
 
