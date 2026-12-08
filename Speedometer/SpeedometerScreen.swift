@@ -13,8 +13,8 @@ enum GaugeStyle: String, CaseIterable, Identifiable {
   var displayName: String {
     switch self {
     case .analog: String(localized: "アナログ")
-    case .digital: String(localized: "デジタル")
-    case .segment: String(localized: "8セグ")
+    case .digital: String(localized: "シンプル")
+    case .segment: String(localized: "デジタル")
     case .cab: String(localized: "運転台")
     case .heisei: String(localized: "平成")
     }
@@ -33,6 +33,7 @@ struct SpeedometerScreen: View {
 
   @AppStorage("speedUnit") private var unitRaw: String = SpeedUnit.deviceDefault.rawValue
   private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
+  @AppStorage("accelerationUnit") private var accelerationUnit: AccelerationUnit = .perSecond
 
   @State private var finishedSummary: SessionSummary?
   /// 直前に保存した記録。記録結果シートでメモを書き込む先
@@ -268,15 +269,24 @@ struct SpeedometerScreen: View {
       )
       .foregroundStyle(.orange)
     case .tracking:
-      if let s = tracker.lastSample {
+      VStack(spacing: 2) {
         Text(
-          String(
-            localized:
-              "精度 ±\(unit.formattedWithSymbol(fromMetersPerSecond: s.speedAccuracy, fractionDigits: 1))"
-          )
+          accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit)
         )
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .font(.title3.monospacedDigit())
+        .accessibilityLabel(String(localized: "加速度"))
+        .accessibilityValue(
+          accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit))
+        if let s = tracker.lastSample {
+          Text(
+            String(
+              localized:
+                "精度 ±\(unit.formattedWithSymbol(fromMetersPerSecond: s.speedAccuracy, fractionDigits: 1))"
+            )
+          )
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        }
       }
     }
   }
@@ -369,15 +379,6 @@ struct SpeedometerScreen: View {
     if verticalSizeClass != .compact {
       ToolbarItem(placement: .topBarLeading) {
         gaugeStylePicker.pickerStyle(.menu)
-      }
-    }
-    ToolbarItem(placement: .topBarTrailing) {
-      Menu {
-        Picker(String(localized: "単位"), selection: $unitRaw) {
-          ForEach(SpeedUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
-        }
-      } label: {
-        Image(systemName: "ellipsis.circle")
       }
     }
   }

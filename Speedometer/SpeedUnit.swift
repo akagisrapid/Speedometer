@@ -64,6 +64,47 @@ enum SpeedUnit: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+// MARK: - 加速度
+
+/// 加速度の表示単位。内部は常に m/s²
+enum AccelerationUnit: String, CaseIterable, Identifiable {
+    /// 速度単位毎秒（km/h/s・mph/s）。鉄道の慣例
+    case perSecond
+    /// 長さ毎秒毎秒。速度単位に合わせて m/s²（km/h）・ft/s²（mph）
+    case metersPerSecondSquared
+    case g
+
+    var id: String { rawValue }
+
+    /// 設定の選択肢に出す名前。速度単位毎秒は今の速度単位に合わせて出す
+    func symbol(speedUnit: SpeedUnit) -> String {
+        switch self {
+        case .perSecond: String(localized: "\(speedUnit.symbol)/s", comment: "加速度単位（速度単位毎秒）")
+        case .metersPerSecondSquared:
+            speedUnit == .mph
+                ? String(localized: "ft/s²", comment: "加速度単位")
+                : String(localized: "m/s²", comment: "加速度単位")
+        case .g: String(localized: "G", comment: "加速度単位（重力加速度の倍数）")
+        }
+    }
+
+    /// 「+1.8 km/h/s」形式。符号を常に付ける
+    func formatted(metersPerSecondSquared a: Double, speedUnit: SpeedUnit) -> String {
+        let (value, digits): (Double, Int) =
+            switch self {
+            case .perSecond: (speedUnit.value(fromMetersPerSecond: a), 1)
+            case .metersPerSecondSquared: (speedUnit == .mph ? a / 0.3048 : a, 2)
+            case .g: (a / 9.806_65, 2)
+            }
+        // -0.0 を「-0.0」と出さないよう先に丸める
+        let scale = pow(10, Double(digits))
+        let v = (value * scale).rounded() / scale + 0
+        let number = v.formatted(
+            .number.precision(.fractionLength(digits)).sign(strategy: .always(includingZero: false)))
+        return "\(number) \(symbol(speedUnit: speedUnit))"
+    }
+}
+
 // MARK: - 距離単位（記録サマリー用）
 
 extension SpeedUnit {
