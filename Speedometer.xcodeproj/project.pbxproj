@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		010E34D6971C8401968DD6FC /* VehicleProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FDF7CF95C79208829029E3 /* VehicleProfile.swift */; };
+		0F5DF9951150CBEABEE92252 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2AAB8050385BA71678643558 /* Assets.xcassets */; };
 		1C954C93C6A9ED331687BECA /* RecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966C2256583EBEEFE67309A7 /* RecordDetailView.swift */; };
 		2123AA3E558121379590E1A1 /* RecordDetailsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BCD01FD673237652CBB941 /* RecordDetailsEditor.swift */; };
 		2F48DF306DFAFE69379B9B82 /* RecordListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12BDABC7F519F9772821ED86 /* RecordListView.swift */; };
@@ -29,6 +30,7 @@
 		0471EB2120747BC9E3E9AD28 /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
 		12BDABC7F519F9772821ED86 /* RecordListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordListView.swift; sourceTree = "<group>"; };
 		216EF30242BD4C3089EA35F8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		2AAB8050385BA71678643558 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		33CE96FEC9C444B2053B5EEC /* AnalogGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalogGaugeView.swift; sourceTree = "<group>"; };
 		4D7891124BEF37E6767B3B5D /* SpeedUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedUnit.swift; sourceTree = "<group>"; };
 		4DCE611D2541B57A8A25B53C /* SpeedometerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedometerApp.swift; sourceTree = "<group>"; };
@@ -51,6 +53,7 @@
 			isa = PBXGroup;
 			children = (
 				33CE96FEC9C444B2053B5EEC /* AnalogGaugeView.swift */,
+				2AAB8050385BA71678643558 /* Assets.xcassets */,
 				A326368C5A145C5258429CAD /* Info.plist */,
 				875B49EA240A5E9C03CF7B62 /* RailwayCatalog.swift */,
 				70BCD01FD673237652CBB941 /* RecordDetailsEditor.swift */,
@@ -95,6 +98,7 @@
 			buildConfigurationList = E79D66C4A6E0CD45F5B89F64 /* Build configuration list for PBXNativeTarget "Speedometer" */;
 			buildPhases = (
 				F0B667C0E897A2007162F75C /* Sources */,
+				07E0367C775FE75BE1033527 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -140,6 +144,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		07E0367C775FE75BE1033527 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F5DF9951150CBEABEE92252 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		F0B667C0E897A2007162F75C /* Sources */ = {
