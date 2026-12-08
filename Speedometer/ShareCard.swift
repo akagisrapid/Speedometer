@@ -38,9 +38,9 @@ struct ShareSnapshot: Identifiable {
   /// シェア画面で入力するひとこと（列車名・区間など）。画像と本文の先頭に入る
   var caption: String = ""
   let capturedAt: Date
-  /// 走った経路。記録結果・記録詳細からのシェアで地図を描くのに使う
+  /// 走った経路。記録結果・記録詳細からのシェアで経路を描くのに使う
   var track: [CLLocationCoordinate2D] = []
-  /// 経路を描いた地図。シェア画面で地図を入れるときに作る
+  /// 経路と地形の輪郭の画像。シェア画面で経路を入れるときに作る
   var mapImage: UIImage?
 
   /// このスナップショットで選べる値
@@ -257,7 +257,7 @@ struct ShareCardView: View {
     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
   }
 
-  /// 地図とランカーブ。写真の上でも読めるよう、暗い板に並べて載せる
+  /// 経路とランカーブ。背景が透ける薄い暗幕に並べて載せる
   @ViewBuilder
   private func extras(_ height: CGFloat) -> some View {
     if extrasVisible {
@@ -272,14 +272,15 @@ struct ShareCardView: View {
         if curveVisible, let summary = snapshot.summary {
           RunCurveView(
             points: summary.runCurve, unit: snapshot.unit,
-            color: profile.theme.accentColor, foreground: .white.opacity(0.8), fontSize: 22
+            color: profile.theme.accentColor, foreground: .white.opacity(0.8), fontSize: 22,
+            showsAxes: false
           )
           .frame(height: height)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(24)
-      .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 24))
+      .background(.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 24))
       .padding(.top, 16)
     }
   }
@@ -395,8 +396,8 @@ struct ShareComposerSheet: View {
 
         if snapshot.track.count > 1 {
           VStack(alignment: .leading, spacing: 2) {
-            Toggle(String(localized: "地図を入れる"), isOn: $showsMap)
-            Text(String(localized: "出発地と到着地も写ります"))
+            Toggle(String(localized: "経路を入れる"), isOn: $showsMap)
+            Text(String(localized: "海や川の輪郭も写ります"))
               .font(.caption)
               .foregroundStyle(.secondary)
           }
@@ -444,7 +445,8 @@ struct ShareComposerSheet: View {
 
         Button {
           if let url = ShareCardRenderer.render(
-            snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap) {
+            snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap)
+          {
             presentShareSheet(url: url, text: snapshot.shareText)
           }
         } label: {
@@ -464,7 +466,7 @@ struct ShareComposerSheet: View {
         }
       }
       .task(id: showsMap) {
-        // 地図は ImageRenderer で描けないので、先にスナップショット画像を作っておく
+        // 地図のスナップショットは ImageRenderer で描けないので、先に画像にしておく
         guard showsMap, snapshot.mapImage == nil else { return }
         snapshot.mapImage = await RouteMapRenderer.image(
           track: snapshot.track,
@@ -495,11 +497,11 @@ struct ShareComposerSheet: View {
       ShareCardView(
         snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap
       )
-        .scaleEffect(s)
-        .frame(width: size.width * s, height: size.height * s)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(radius: 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .scaleEffect(s)
+      .frame(width: size.width * s, height: size.height * s)
+      .clipShape(RoundedRectangle(cornerRadius: 12))
+      .shadow(radius: 8)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
@@ -515,44 +517,149 @@ struct ShareComposerSheet: View {
   }
 }
 
-// MARK: - 経路の地図
+// MARK: - 経路の線
 
 enum RouteMapRenderer {
+  /// 地形の輪郭線の不透明度
+  static let outlineOpacity: CGFloat = 0.35
 
-  /// 経路が収まる範囲の地図を撮り、その上に経路を描く。カードが暗いので地図も暗くする
+  /// 経路を乗り物の色で光らせて描き、下に海・川・湖の輪郭線だけを薄く敷く。
+  /// 道路や地名は入れない（地図をそのまま載せると経路が埋もれるため）
   @MainActor
   static func image(
     track: [CLLocationCoordinate2D], color: UIColor, side: CGFloat = 320
   ) async -> UIImage? {
     guard track.count > 1 else { return nil }
-    let lats = track.map(\.latitude)
-    let lons = track.map(\.longitude)
+    // 経路が収まる正方形（周りに 12% の余白）
+    let points = track.map { MKMapPoint($0) }
+    let xs = points.map(\.x)
+    let ys = points.map(\.y)
+    let span = max(xs.max()! - xs.min()!, ys.max()! - ys.min()!, 1) / 0.76
     let options = MKMapSnapshotter.Options()
-    options.region = MKCoordinateRegion(
-      center: CLLocationCoordinate2D(
-        latitude: (lats.min()! + lats.max()!) / 2,
-        longitude: (lons.min()! + lons.max()!) / 2),
-      span: MKCoordinateSpan(
-        latitudeDelta: max(0.01, (lats.max()! - lats.min()!) * 1.3),
-        longitudeDelta: max(0.01, (lons.max()! - lons.min()!) * 1.3)))
+    options.mapRect = MKMapRect(
+      x: (xs.min()! + xs.max()!) / 2 - span / 2, y: (ys.min()! + ys.max()!) / 2 - span / 2,
+      width: span, height: span)
     options.size = CGSize(width: side, height: side)
-    options.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
+    // 水域の色で陸と見分けるので、色がはっきりしたライトモードで撮る
+    options.traitCollection = UITraitCollection(userInterfaceStyle: .light)
     options.pointOfInterestFilter = .excludingAll
+    let shot = try? await MKMapSnapshotter(options: options).start()
 
-    guard let shot = try? await MKMapSnapshotter(options: options).start() else { return nil }
-    return UIGraphicsImageRenderer(size: options.size).image { _ in
-      shot.image.draw(at: .zero)
-      let path = UIBezierPath()
-      for (i, c) in track.enumerated() {
-        let p = shot.point(for: c)
-        if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
+    let format = UIGraphicsImageRendererFormat.preferred()
+    format.opaque = false
+    return UIGraphicsImageRenderer(size: options.size, format: format).image { ctx in
+      if let shot, let outline = waterOutline(shot.image) {
+        UIImage(cgImage: outline).draw(
+          in: CGRect(origin: .zero, size: options.size), blendMode: .normal,
+          alpha: outlineOpacity)
       }
-      path.lineWidth = side / 70
+      let path = UIBezierPath()
+      for (i, p) in points.enumerated() {
+        // 撮った範囲と同じ mapRect で座標を写す（地図が撮れなくても線は描ける）
+        let pt = CGPoint(
+          x: (p.x - options.mapRect.minX) / span * side,
+          y: (p.y - options.mapRect.minY) / span * side)
+        if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+      }
+      path.lineWidth = side / 40
       path.lineJoinStyle = .round
       path.lineCapStyle = .round
+      ctx.cgContext.setShadow(offset: .zero, blur: side / 20, color: color.cgColor)
       color.setStroke()
       path.stroke()
     }
+  }
+
+  /// 縦横 radius ピクセルの範囲で、keep の値が 1 つでもあれば keep にする（膨張・収縮）
+  private static func morph(_ a: [Bool], _ w: Int, _ h: Int, _ radius: Int, keep: Bool) -> [Bool] {
+    var b = a
+    for y in 0..<h {
+      for x in 0..<w where a[y * w + x] != keep {
+        let lo = max(0, x - radius)
+        let hi = min(w - 1, x + radius)
+        if (lo...hi).contains(where: { a[y * w + $0] == keep }) { b[y * w + x] = keep }
+      }
+    }
+    var c = b
+    for y in 0..<h {
+      for x in 0..<w where b[y * w + x] != keep {
+        let lo = max(0, y - radius)
+        let hi = min(h - 1, y + radius)
+        if (lo...hi).contains(where: { b[$0 * w + x] == keep }) { c[y * w + x] = keep }
+      }
+    }
+    return c
+  }
+
+  /// minArea ピクセル未満の水域の塊を消す
+  private static func removeSmallRegions(_ a: inout [Bool], _ w: Int, _ h: Int, minArea: Int) {
+    var seen = [Bool](repeating: false, count: w * h)
+    for start in 0..<(w * h) where a[start] && !seen[start] {
+      var stack = [start]
+      var region: [Int] = []
+      seen[start] = true
+      while let i = stack.popLast() {
+        region.append(i)
+        let x = i % w
+        let neighbors = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]
+        for j in neighbors where j >= 0 && j < w * h && a[j] && !seen[j] {
+          seen[j] = true
+          stack.append(j)
+        }
+      }
+      if region.count < minArea { for i in region { a[i] = false } }
+    }
+  }
+
+  /// 地図画像から水域（青い所）を拾い、陸との境目だけを白い線にした画像を返す
+  static func waterOutline(_ image: UIImage) -> CGImage? {
+    guard let cg = image.cgImage else { return nil }
+    // 画面の倍率のままだと画素が多く重いので、1 倍に落として処理する
+    let w = Int(image.size.width)
+    let h = Int(image.size.height)
+    let space = CGColorSpaceCreateDeviceRGB()
+    let info = CGImageAlphaInfo.premultipliedLast.rawValue
+    var px = [UInt8](repeating: 0, count: w * h * 4)
+    let drawn = px.withUnsafeMutableBytes { buf -> Bool in
+      guard
+        let c = CGContext(
+          data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+          space: space, bitmapInfo: info)
+      else { return false }
+      c.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+      return true
+    }
+    guard drawn else { return nil }
+
+    // ponytail: 色の閾値で水域を判定している。MapKit の配色が変わったら見直す。
+    // 水は (150, 220, 248) 前後の明るい水色。道路の青紫・鉄道の濃い青は外れる
+    var water = (0..<(w * h)).map { i in
+      let r = Int(px[i * 4])
+      let g = Int(px[i * 4 + 1])
+      let b = Int(px[i * 4 + 2])
+      return b > 230 && g > 200 && (120..<185).contains(r)
+    }
+    // 橋や地名の文字で水域が切れるので塞ぎ、アイコンなどの小さな塊は捨てる
+    let radius = max(1, w / 160)
+    water = morph(water, w, h, radius, keep: true)
+    water = morph(water, w, h, radius, keep: false)
+    removeSmallRegions(&water, w, h, minArea: w * h / 500)
+    // 境目から d ピクセル以内を線にする（線の太さ）
+    let d = max(1, w / 320)
+    var out = [UInt8](repeating: 0, count: w * h * 4)
+    for y in 0..<(h - d) {
+      for x in 0..<(w - d) {
+        let i = y * w + x
+        if water[i] != water[i + d] || water[i] != water[i + d * w] {
+          out.replaceSubrange((i * 4)..<(i * 4 + 4), with: [255, 255, 255, 255])
+        }
+      }
+    }
+    guard let provider = CGDataProvider(data: Data(out) as CFData) else { return nil }
+    return CGImage(
+      width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
+      space: space, bitmapInfo: CGBitmapInfo(rawValue: info), provider: provider, decode: nil,
+      shouldInterpolate: true, intent: .defaultIntent)
   }
 }
 

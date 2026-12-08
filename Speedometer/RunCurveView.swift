@@ -9,6 +9,8 @@ struct RunCurveView: View {
   /// 軸の文字と目盛り線の色
   var foreground: Color = .secondary
   var fontSize: CGFloat = 11
+  /// 軸・目盛り・単位を出すか。シェア画像では線だけにする
+  var showsAxes = true
 
   var body: some View {
     Chart {
@@ -28,8 +30,14 @@ struct RunCurveView: View {
     }
     .chartXAxis { axis }
     .chartYAxis { axis }
-    .chartXAxisLabel(position: .bottomTrailing) { label(unit.distanceUnit.symbol) }
-    .chartYAxisLabel(position: .topLeading) { label(unit.symbol) }
+    .chartXAxis(showsAxes ? .automatic : .hidden)
+    .chartYAxis(showsAxes ? .automatic : .hidden)
+    .chartXAxisLabel(position: .bottomTrailing) {
+      if showsAxes { label(unit.distanceUnit.symbol) }
+    }
+    .chartYAxisLabel(position: .topLeading) {
+      if showsAxes { label(unit.symbol) }
+    }
   }
 
   private var axis: some AxisContent {
