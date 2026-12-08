@@ -501,7 +501,8 @@ struct SessionResultSheet: View {
             summary: summary,
             value: .summary(selectedMetric),
             photo: nil,
-            capturedAt: summary.endedAt
+            capturedAt: summary.endedAt,
+            track: record?.track ?? []
           )
         } label: {
           Label(String(localized: "シェア"), systemImage: "square.and.arrow.up")

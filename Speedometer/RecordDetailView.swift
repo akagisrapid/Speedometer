@@ -325,7 +325,8 @@ struct RecordDetailView: View {
       summary: summary,
       value: .summary(selectedMetric),
       photo: photos.first,
-      capturedAt: record.endedAt
+      capturedAt: record.endedAt,
+      track: record.track
     )
   }
 }

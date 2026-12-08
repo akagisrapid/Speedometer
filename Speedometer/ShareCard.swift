@@ -1,3 +1,4 @@
+import MapKit
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -37,6 +38,10 @@ struct ShareSnapshot: Identifiable {
   /// シェア画面で入力するひとこと（列車名・区間など）。画像と本文の先頭に入る
   var caption: String = ""
   let capturedAt: Date
+  /// 走った経路。記録結果・記録詳細からのシェアで地図を描くのに使う
+  var track: [CLLocationCoordinate2D] = []
+  /// 経路を描いた地図。シェア画面で地図を入れるときに作る
+  var mapImage: UIImage?
 
   /// このスナップショットで選べる値
   var availableValues: [ShareValue] {
@@ -103,9 +108,9 @@ enum ShareLayout: String, CaseIterable, Identifiable {
     switch self {
     case .bigGauge: String(localized: "大きな計器")
     case .photo: String(localized: "写真が主役")
-    case .photoSegment: String(localized: "写真が主役（8セグ）")
+    case .photoSegment: String(localized: "写真が主役（デジタル）")
     case .number: String(localized: "数字だけ")
-    case .numberSegment: String(localized: "数字だけ（8セグ）")
+    case .numberSegment: String(localized: "数字だけ（デジタル）")
     }
   }
 
@@ -119,8 +124,11 @@ struct ShareCardView: View {
   let snapshot: ShareSnapshot
   var layout: ShareLayout = .photo
   var showsRunCurve = false
+  var showsMap = false
 
   private var curveVisible: Bool { showsRunCurve && snapshot.hasRunCurve }
+  private var map: UIImage? { showsMap ? snapshot.mapImage : nil }
+  private var extrasVisible: Bool { curveVisible || map != nil }
 
   /// Instagram / X 兼用の 4:5
   static let size = CGSize(width: 1080, height: 1350)
@@ -182,9 +190,9 @@ struct ShareCardView: View {
         captionText(40).frame(maxWidth: .infinity, alignment: .leading)
         Spacer()
         // 数値は計器の中央に出るので、別に大きく書かない
-        gauge(curveVisible ? 640 : 880, caption: snapshot.headline)
+        gauge(extrasVisible ? 640 : 880, caption: snapshot.headline)
         Spacer()
-        runCurve(240)
+        extras(240)
         chips.frame(maxWidth: .infinity, alignment: .leading)
       }
 
@@ -202,7 +210,7 @@ struct ShareCardView: View {
           Spacer()
           gauge(300)
         }
-        runCurve(240)
+        extras(240)
       }
 
     case .number, .numberSegment:
@@ -213,7 +221,7 @@ struct ShareCardView: View {
         headlineText
         speedText(260)
         chips
-        runCurve(300)
+        extras(300)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -249,15 +257,27 @@ struct ShareCardView: View {
     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
   }
 
-  /// 写真の上でも読めるよう、暗い板に載せる
+  /// 地図とランカーブ。写真の上でも読めるよう、暗い板に並べて載せる
   @ViewBuilder
-  private func runCurve(_ height: CGFloat) -> some View {
-    if curveVisible, let summary = snapshot.summary {
-      RunCurveView(
-        points: summary.runCurve, unit: snapshot.unit,
-        color: profile.theme.accentColor, foreground: .white.opacity(0.8), fontSize: 22
-      )
-      .frame(height: height)
+  private func extras(_ height: CGFloat) -> some View {
+    if extrasVisible {
+      HStack(spacing: 24) {
+        if let map {
+          Image(uiImage: map)
+            .resizable()
+            .scaledToFill()
+            .frame(width: height, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+        if curveVisible, let summary = snapshot.summary {
+          RunCurveView(
+            points: summary.runCurve, unit: snapshot.unit,
+            color: profile.theme.accentColor, foreground: .white.opacity(0.8), fontSize: 22
+          )
+          .frame(height: height)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
       .padding(24)
       .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 24))
       .padding(.top, 16)
@@ -342,6 +362,7 @@ struct ShareComposerSheet: View {
   @State var snapshot: ShareSnapshot
   @AppStorage("shareLayout") private var layout: ShareLayout = .photo
   @AppStorage("shareRunCurve") private var showsRunCurve = false
+  @AppStorage("shareMap") private var showsMap = false
   @State private var photoItem: PhotosPickerItem?
   @Environment(\.dismiss) private var dismiss
 
@@ -370,6 +391,16 @@ struct ShareComposerSheet: View {
         if snapshot.hasRunCurve {
           Toggle(String(localized: "ランカーブを入れる"), isOn: $showsRunCurve)
             .padding(.horizontal)
+        }
+
+        if snapshot.track.count > 1 {
+          VStack(alignment: .leading, spacing: 2) {
+            Toggle(String(localized: "地図を入れる"), isOn: $showsMap)
+            Text(String(localized: "出発地と到着地も写ります"))
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+          .padding(.horizontal)
         }
 
         if snapshot.availableValues.count > 1 {
@@ -412,7 +443,8 @@ struct ShareComposerSheet: View {
         .padding(.horizontal)
 
         Button {
-          if let url = ShareCardRenderer.render(snapshot, layout: layout, showsRunCurve: showsRunCurve) {
+          if let url = ShareCardRenderer.render(
+            snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap) {
             presentShareSheet(url: url, text: snapshot.shareText)
           }
         } label: {
@@ -430,6 +462,13 @@ struct ShareComposerSheet: View {
         ToolbarItem(placement: .cancellationAction) {
           Button(String(localized: "閉じる")) { dismiss() }
         }
+      }
+      .task(id: showsMap) {
+        // 地図は ImageRenderer で描けないので、先にスナップショット画像を作っておく
+        guard showsMap, snapshot.mapImage == nil else { return }
+        snapshot.mapImage = await RouteMapRenderer.image(
+          track: snapshot.track,
+          color: UIColor(VehicleProfile.profile(for: snapshot.vehicle).theme.accentColor))
       }
       .onChange(of: photoItem) { _, item in
         Task { await loadPhoto(item) }
@@ -453,7 +492,9 @@ struct ShareComposerSheet: View {
     GeometryReader { geo in
       let size = ShareCardView.size
       let s = min(geo.size.width / size.width, geo.size.height / size.height)
-      ShareCardView(snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve)
+      ShareCardView(
+        snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap
+      )
         .scaleEffect(s)
         .frame(width: size.width * s, height: size.height * s)
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -474,6 +515,47 @@ struct ShareComposerSheet: View {
   }
 }
 
+// MARK: - 経路の地図
+
+enum RouteMapRenderer {
+
+  /// 経路が収まる範囲の地図を撮り、その上に経路を描く。カードが暗いので地図も暗くする
+  @MainActor
+  static func image(
+    track: [CLLocationCoordinate2D], color: UIColor, side: CGFloat = 320
+  ) async -> UIImage? {
+    guard track.count > 1 else { return nil }
+    let lats = track.map(\.latitude)
+    let lons = track.map(\.longitude)
+    let options = MKMapSnapshotter.Options()
+    options.region = MKCoordinateRegion(
+      center: CLLocationCoordinate2D(
+        latitude: (lats.min()! + lats.max()!) / 2,
+        longitude: (lons.min()! + lons.max()!) / 2),
+      span: MKCoordinateSpan(
+        latitudeDelta: max(0.01, (lats.max()! - lats.min()!) * 1.3),
+        longitudeDelta: max(0.01, (lons.max()! - lons.min()!) * 1.3)))
+    options.size = CGSize(width: side, height: side)
+    options.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
+    options.pointOfInterestFilter = .excludingAll
+
+    guard let shot = try? await MKMapSnapshotter(options: options).start() else { return nil }
+    return UIGraphicsImageRenderer(size: options.size).image { _ in
+      shot.image.draw(at: .zero)
+      let path = UIBezierPath()
+      for (i, c) in track.enumerated() {
+        let p = shot.point(for: c)
+        if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
+      }
+      path.lineWidth = side / 70
+      path.lineJoinStyle = .round
+      path.lineCapStyle = .round
+      color.setStroke()
+      path.stroke()
+    }
+  }
+}
+
 // MARK: - 書き出し
 
 enum ShareCardRenderer {
@@ -482,9 +564,12 @@ enum ShareCardRenderer {
   /// ShareLink には Image ではなくファイル URL を渡したほうが
   /// 連携先アプリでの扱いが安定する。
   @MainActor
-  static func render(_ snapshot: ShareSnapshot, layout: ShareLayout, showsRunCurve: Bool) -> URL? {
+  static func render(
+    _ snapshot: ShareSnapshot, layout: ShareLayout, showsRunCurve: Bool, showsMap: Bool
+  ) -> URL? {
     let renderer = ImageRenderer(
-      content: ShareCardView(snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve))
+      content: ShareCardView(
+        snapshot: snapshot, layout: layout, showsRunCurve: showsRunCurve, showsMap: showsMap))
     renderer.scale = 1.0  // すでに 1080pt で組んでいるので等倍でよい
     renderer.isOpaque = true
 
