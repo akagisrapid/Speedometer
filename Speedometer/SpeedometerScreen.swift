@@ -29,7 +29,8 @@ struct SpeedometerScreen: View {
 
   @State private var tracker = SpeedTracker()
   @AppStorage("lastVehicle") private var vehicle: Vehicle = .car
-  @State private var gaugeStyle: GaugeStyle = .analog
+  /// 選んだ着せ替えは次に開いたときも使う
+  @AppStorage("gaugeStyle") private var gaugeStyle: GaugeStyle = .analog
 
   @AppStorage("speedUnit") private var unitRaw: String = SpeedUnit.deviceDefault.rawValue
   private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
@@ -277,11 +278,12 @@ struct SpeedometerScreen: View {
       )
       .foregroundStyle(.orange)
     case .tracking:
-      VStack(spacing: 2) {
+      // 主役は計器の速度なので、加速度と精度は控えめに 1 行で出す（測位中の表示と高さも揃う）
+      HStack(spacing: 12) {
         Text(
           accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit)
         )
-        .font(.title3.monospacedDigit())
+        .monospacedDigit()
         .accessibilityLabel(String(localized: "加速度"))
         .accessibilityValue(
           accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit))
@@ -292,10 +294,11 @@ struct SpeedometerScreen: View {
                 "精度 ±\(unit.formattedWithSymbol(fromMetersPerSecond: s.speedAccuracy, fractionDigits: 1))"
             )
           )
-          .font(.caption)
-          .foregroundStyle(.secondary)
+          .monospacedDigit()
         }
       }
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
     }
   }
 
