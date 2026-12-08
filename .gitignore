@@ -1,11 +1,7 @@
-# Xcode（project.yml から生成する）
-*.xcodeproj
-*.xcworkspace
-!*.xcodeproj/project.xcworkspace
+# Xcode（project.yml から生成するが、Xcode Cloud 用にコミットする）
 xcuserdata/
 DerivedData/
 build/
-Speedometer/Info.plist
 *.xcresult
 
 # Swift Package Manager

@@ -1,0 +1,366 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		010E34D6971C8401968DD6FC /* VehicleProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FDF7CF95C79208829029E3 /* VehicleProfile.swift */; };
+		1C954C93C6A9ED331687BECA /* RecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966C2256583EBEEFE67309A7 /* RecordDetailView.swift */; };
+		2123AA3E558121379590E1A1 /* RecordDetailsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BCD01FD673237652CBB941 /* RecordDetailsEditor.swift */; };
+		2F48DF306DFAFE69379B9B82 /* RecordListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12BDABC7F519F9772821ED86 /* RecordListView.swift */; };
+		33F45122CB16B77B94AB8B85 /* AnalogGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CE96FEC9C444B2053B5EEC /* AnalogGaugeView.swift */; };
+		3CC8B99FE0950A03BA6A950A /* SpeedTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E3CC4D75162149E0F97510 /* SpeedTracker.swift */; };
+		47AF7A1E3E0B2C4D0973BDE8 /* SpeedUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7891124BEF37E6767B3B5D /* SpeedUnit.swift */; };
+		574F0919CB42143BB910BFA0 /* SpeedRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1116B56883710E32B22E5C0 /* SpeedRecord.swift */; };
+		5CD95B011EC5F440598BC17E /* RailwayCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 875B49EA240A5E9C03CF7B62 /* RailwayCatalog.swift */; };
+		79C2087F4117870DB634F4CF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216EF30242BD4C3089EA35F8 /* SettingsView.swift */; };
+		7EEF1A95231F8C0188103A07 /* SpeedometerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88EA6CA118DEBECBF7E3538 /* SpeedometerScreen.swift */; };
+		A451DE2E030973CAAA741345 /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E0ECE9342CB1149F3B831F /* ShareCard.swift */; };
+		C20840D98F948345351D04D7 /* SpeedometerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCE611D2541B57A8A25B53C /* SpeedometerApp.swift */; };
+		C4B9CDE8642A0DF041418E96 /* RunCurveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 748ACF12B3932D7AA568C470 /* RunCurveView.swift */; };
+		E15F63BDFC4501B28CED3644 /* RecordingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0471EB2120747BC9E3E9AD28 /* RecordingSession.swift */; };
+		F619A4A984A4769DD903CB1D /* ShinkansenPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74594EE884ABEE94B4E53E17 /* ShinkansenPanelView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0471EB2120747BC9E3E9AD28 /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
+		12BDABC7F519F9772821ED86 /* RecordListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordListView.swift; sourceTree = "<group>"; };
+		216EF30242BD4C3089EA35F8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		33CE96FEC9C444B2053B5EEC /* AnalogGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalogGaugeView.swift; sourceTree = "<group>"; };
+		4D7891124BEF37E6767B3B5D /* SpeedUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedUnit.swift; sourceTree = "<group>"; };
+		4DCE611D2541B57A8A25B53C /* SpeedometerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedometerApp.swift; sourceTree = "<group>"; };
+		60E0ECE9342CB1149F3B831F /* ShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCard.swift; sourceTree = "<group>"; };
+		70BCD01FD673237652CBB941 /* RecordDetailsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordDetailsEditor.swift; sourceTree = "<group>"; };
+		74594EE884ABEE94B4E53E17 /* ShinkansenPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShinkansenPanelView.swift; sourceTree = "<group>"; };
+		748ACF12B3932D7AA568C470 /* RunCurveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunCurveView.swift; sourceTree = "<group>"; };
+		81FDF7CF95C79208829029E3 /* VehicleProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleProfile.swift; sourceTree = "<group>"; };
+		875B49EA240A5E9C03CF7B62 /* RailwayCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailwayCatalog.swift; sourceTree = "<group>"; };
+		92E3CC4D75162149E0F97510 /* SpeedTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedTracker.swift; sourceTree = "<group>"; };
+		966C2256583EBEEFE67309A7 /* RecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordDetailView.swift; sourceTree = "<group>"; };
+		A326368C5A145C5258429CAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A88EA6CA118DEBECBF7E3538 /* SpeedometerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedometerScreen.swift; sourceTree = "<group>"; };
+		D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Speedometer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1116B56883710E32B22E5C0 /* SpeedRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedRecord.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		80CD2A570358B5940A501222 /* Speedometer */ = {
+			isa = PBXGroup;
+			children = (
+				33CE96FEC9C444B2053B5EEC /* AnalogGaugeView.swift */,
+				A326368C5A145C5258429CAD /* Info.plist */,
+				875B49EA240A5E9C03CF7B62 /* RailwayCatalog.swift */,
+				70BCD01FD673237652CBB941 /* RecordDetailsEditor.swift */,
+				966C2256583EBEEFE67309A7 /* RecordDetailView.swift */,
+				0471EB2120747BC9E3E9AD28 /* RecordingSession.swift */,
+				12BDABC7F519F9772821ED86 /* RecordListView.swift */,
+				748ACF12B3932D7AA568C470 /* RunCurveView.swift */,
+				216EF30242BD4C3089EA35F8 /* SettingsView.swift */,
+				60E0ECE9342CB1149F3B831F /* ShareCard.swift */,
+				74594EE884ABEE94B4E53E17 /* ShinkansenPanelView.swift */,
+				4DCE611D2541B57A8A25B53C /* SpeedometerApp.swift */,
+				A88EA6CA118DEBECBF7E3538 /* SpeedometerScreen.swift */,
+				E1116B56883710E32B22E5C0 /* SpeedRecord.swift */,
+				92E3CC4D75162149E0F97510 /* SpeedTracker.swift */,
+				4D7891124BEF37E6767B3B5D /* SpeedUnit.swift */,
+				81FDF7CF95C79208829029E3 /* VehicleProfile.swift */,
+			);
+			path = Speedometer;
+			sourceTree = "<group>";
+		};
+		BC5B0BF62E662FE2D297263D = {
+			isa = PBXGroup;
+			children = (
+				80CD2A570358B5940A501222 /* Speedometer */,
+				E8606876662E0C52B8B57B59 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E8606876662E0C52B8B57B59 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA1080E5702BDD122EFC9BFE /* Speedometer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E79D66C4A6E0CD45F5B89F64 /* Build configuration list for PBXNativeTarget "Speedometer" */;
+			buildPhases = (
+				F0B667C0E897A2007162F75C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Speedometer;
+			packageProductDependencies = (
+			);
+			productName = Speedometer;
+			productReference = D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		36B1661585D6EF5D4337BE20 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					AA1080E5702BDD122EFC9BFE = {
+						DevelopmentTeam = TPXR4FNVUK;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 0754F5986F76299D1843703D /* Build configuration list for PBXProject "Speedometer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ja,
+			);
+			mainGroup = BC5B0BF62E662FE2D297263D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA1080E5702BDD122EFC9BFE /* Speedometer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F0B667C0E897A2007162F75C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33F45122CB16B77B94AB8B85 /* AnalogGaugeView.swift in Sources */,
+				5CD95B011EC5F440598BC17E /* RailwayCatalog.swift in Sources */,
+				1C954C93C6A9ED331687BECA /* RecordDetailView.swift in Sources */,
+				2123AA3E558121379590E1A1 /* RecordDetailsEditor.swift in Sources */,
+				2F48DF306DFAFE69379B9B82 /* RecordListView.swift in Sources */,
+				E15F63BDFC4501B28CED3644 /* RecordingSession.swift in Sources */,
+				C4B9CDE8642A0DF041418E96 /* RunCurveView.swift in Sources */,
+				79C2087F4117870DB634F4CF /* SettingsView.swift in Sources */,
+				A451DE2E030973CAAA741345 /* ShareCard.swift in Sources */,
+				F619A4A984A4769DD903CB1D /* ShinkansenPanelView.swift in Sources */,
+				574F0919CB42143BB910BFA0 /* SpeedRecord.swift in Sources */,
+				3CC8B99FE0950A03BA6A950A /* SpeedTracker.swift in Sources */,
+				47AF7A1E3E0B2C4D0973BDE8 /* SpeedUnit.swift in Sources */,
+				C20840D98F948345351D04D7 /* SpeedometerApp.swift in Sources */,
+				7EEF1A95231F8C0188103A07 /* SpeedometerScreen.swift in Sources */,
+				010E34D6971C8401968DD6FC /* VehicleProfile.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		02B3F50D51EF1CEE6E3FB5F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = TPXR4FNVUK;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+		1F3FE3BD56C64527F926FE97 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = TPXR4FNVUK;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+		947D1127A890C1EE30AACAB5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Speedometer/Info.plist;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "走行中の速度を計測するために位置情報を使用します。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "シェア画像に添付する写真を選ぶために使用します。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shuya.Speedometer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BFDAEB0246B9EBEFF3B6F5B6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Speedometer/Info.plist;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "走行中の速度を計測するために位置情報を使用します。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "シェア画像に添付する写真を選ぶために使用します。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shuya.Speedometer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0754F5986F76299D1843703D /* Build configuration list for PBXProject "Speedometer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02B3F50D51EF1CEE6E3FB5F5 /* Debug */,
+				1F3FE3BD56C64527F926FE97 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E79D66C4A6E0CD45F5B89F64 /* Build configuration list for PBXNativeTarget "Speedometer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				947D1127A890C1EE30AACAB5 /* Debug */,
+				BFDAEB0246B9EBEFF3B6F5B6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 36B1661585D6EF5D4337BE20 /* Project object */;
+}
