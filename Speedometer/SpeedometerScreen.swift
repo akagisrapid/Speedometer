@@ -46,8 +46,14 @@ struct SpeedometerScreen: View {
   private var profile: VehicleProfile { .profile(for: vehicle) }
   private var isRecording: Bool { tracker.session != nil }
 
-  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）
-  private var isMoving: Bool { tracker.speed > 2.5 }
+  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）。
+  /// 測位ロスト中の速度は最後の値が残っているだけなので走行中とみなさない（地下駅・トンネルで停車中）
+  private var isMoving: Bool { !isLost && tracker.speed > 2.5 }
+
+  private var isLost: Bool { tracker.fixState == .lost }
+
+  /// ロスト中は現在速度を出せないので、記録中（集計値がある）ときだけシェアできる
+  private var canShare: Bool { !isMoving && (!isLost || isRecording) }
 
   /// 運転台風は横向きの新幹線だけ、時代の計器はその乗り物だけで選べる
   private func isAvailable(_ style: GaugeStyle) -> Bool {
@@ -177,6 +183,8 @@ struct SpeedometerScreen: View {
       } label: {
         Image(systemName: vehicle.symbolName)
       }
+      // 記録は開始時の乗り物で集計するので、記録中は変えさせない
+      .disabled(isRecording)
       .accessibilityLabel(String(localized: "乗り物"))
 
       Button {
@@ -195,7 +203,7 @@ struct SpeedometerScreen: View {
       } label: {
         Image(systemName: "square.and.arrow.up")
       }
-      .disabled(isMoving)
+      .disabled(!canShare)
       .accessibilityLabel(String(localized: "シェア"))
     }
     .font(.title3)
@@ -328,6 +336,8 @@ struct SpeedometerScreen: View {
         }
       }
       .pickerStyle(.segmented)
+      // 記録は開始時の乗り物で集計するので、記録中は変えさせない
+      .disabled(isRecording)
       .padding(.horizontal)
 
       HStack(spacing: 12) {
@@ -352,7 +362,7 @@ struct SpeedometerScreen: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
-        .disabled(isMoving)
+        .disabled(!canShare)
       }
       .controlSize(.large)
       .padding(.horizontal)
@@ -409,9 +419,10 @@ struct SpeedometerScreen: View {
     composing = ShareSnapshot(
       vehicle: vehicle,
       unit: unit,
-      currentSpeedMPS: tracker.speed,
+      // ロスト中の速度は最後の値が残っているだけなので、現在速度としては出さない
+      currentSpeedMPS: isLost ? nil : tracker.speed,
       summary: tracker.session?.finish(),
-      value: .current,
+      value: isLost ? .summary(.maxSpeed) : .current,
       photo: nil,
       capturedAt: .now
     )
