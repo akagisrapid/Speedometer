@@ -400,7 +400,7 @@ struct SpeedometerScreen: View {
 
   private func toggleRecording() {
     if let session = tracker.session {
-      let summary = session.finish()
+      let summary = session.summary()
       tracker.session = nil
 
       // 端末に保存する
@@ -424,7 +424,7 @@ struct SpeedometerScreen: View {
       unit: unit,
       // ロスト中の速度は最後の値が残っているだけなので、現在速度としては出さない
       currentSpeedMPS: isLost ? nil : tracker.speed,
-      summary: tracker.session?.finish(),
+      summary: tracker.session?.summary(),
       value: isLost ? .summary(.maxSpeed) : .current,
       photo: nil,
       capturedAt: .now
