@@ -26,6 +26,8 @@ struct SpeedometerScreen: View {
   @Environment(\.modelContext) private var modelContext
   /// iPhone 横向きで .compact になる
   @Environment(\.verticalSizeClass) private var verticalSizeClass
+  /// 横長の画面（iPhone の横向き、Duo を開いたとき、iPad の横向き）は左右 2 列にする
+  @State private var isWide = false
 
   @State private var tracker = SpeedTracker()
   @AppStorage("lastVehicle") private var vehicle: Vehicle = .car
@@ -107,8 +109,8 @@ struct SpeedometerScreen: View {
 
   private var portraitContent: some View {
     Group {
-      if verticalSizeClass == .compact {
-        // 横向き：左に速度計、右に状態と操作
+      if isWide {
+        // 横長：左に速度計、右に状態と操作
         // 計器の種類に関係なく左右を半分ずつにする（右カラムの幅を揃える）
         HStack(spacing: 16) {
           gauge
@@ -140,6 +142,7 @@ struct SpeedometerScreen: View {
       }
     }
     .padding(.bottom)
+    .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
     .background(Color(.systemBackground))
     .navigationTitle(String(localized: "速度計"))
     .navigationBarTitleDisplayMode(.inline)
@@ -392,8 +395,8 @@ struct SpeedometerScreen: View {
 
   @ToolbarContentBuilder
   private var toolbarContent: some ToolbarContent {
-    // 横向きでは右カラムに出す
-    if verticalSizeClass != .compact {
+    // 横長では右カラムに出す
+    if !isWide {
       ToolbarItem(placement: .topBarLeading) {
         gaugeStylePicker.pickerStyle(.menu)
       }
