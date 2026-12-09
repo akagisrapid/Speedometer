@@ -1,5 +1,7 @@
-This is the first test build. Please try the following while riding a vehicle.
-- Speedometer: pick a vehicle and start moving. Check that the needle and number keep up with your real speed and don't jitter.
-- Acceleration: check that the acceleration shown below the gauge matches how the ride feels. Try changing its unit (km/h/s, m/s², G) in Settings.
-- Recording: start and stop a section recording, and check that top speed, distance and the run curve appear in the record list.
-- Sharing: while stopped, create a share image and check that the route and coastline outline look right.
+Changes in this build. Please try the following.
+- On a train or shinkansen, check that the Share button works while moving (bicycle, motorbike and car still allow sharing only when stopped).
+- While recording a section, check that you can't switch vehicles, and that you can again after stopping.
+- When GPS drops out (e.g. in a tunnel), check that no current speed is shown and that sharing is off unless you are recording.
+- Check that the display style (Analog, Simple, Digital, Cab) is kept after restarting the app.
+- In landscape, check that the gauge and controls sit side by side and the gauge doesn't overlap the tab bar.
+- In the shinkansen cab view (landscape) and the Digital style, check that "8" no longer looks like "0" (e.g. 288 km/h).
