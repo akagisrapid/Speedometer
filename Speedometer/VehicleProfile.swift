@@ -27,6 +27,9 @@ enum Vehicle: String, CaseIterable, Identifiable, Codable, Sendable {
     self == .bicycle || self == .train || self == .shinkansen
   }
 
+  /// 乗客として乗る乗り物か。運転しないので走行中もシェアできる
+  var isPassenger: Bool { self == .train || self == .shinkansen }
+
   var symbolName: String {
     switch self {
     case .bicycle: "bicycle"

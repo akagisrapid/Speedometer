@@ -162,9 +162,10 @@ final class RecordingSession {
         }
     }
 
-    // MARK: 確定
+    // MARK: 集計
 
-    func finish(at date: Date = .now) -> SessionSummary {
+    /// その時点までの集計を返す。記録は止めない（記録中のシェアでも使う）
+    func summary(at date: Date = .now) -> SessionSummary {
         SessionSummary(
             vehicle: vehicle,
             startedAt: startedAt,

@@ -67,7 +67,7 @@ docs/                   設計資料
 - `CLLocationManager.activityType` は乗り物に連動させる（精度に効く）
 
 ### UI
-- 走行中（2.5 m/s 以上）はシェア操作を無効にする
+- 走行中（2.5 m/s 以上）はシェア操作を無効にする。ただし電車・新幹線（`Vehicle.isPassenger`）は乗客なので走行中もシェアできる
 - シェアボタンを押した瞬間の値で `ShareSnapshot` を固定する
 - 時刻は記録時のタイムゾーン（`SpeedRecord.timeZoneIdentifier`）で表示する
 - 文字列は `String(localized:)` で書く（i18n 前提）

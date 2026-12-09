@@ -26,10 +26,13 @@ struct SpeedometerScreen: View {
   @Environment(\.modelContext) private var modelContext
   /// iPhone 横向きで .compact になる
   @Environment(\.verticalSizeClass) private var verticalSizeClass
+  /// 横長の画面（iPhone の横向き、Duo を開いたとき、iPad の横向き）は左右 2 列にする
+  @State private var isWide = false
 
   @State private var tracker = SpeedTracker()
   @AppStorage("lastVehicle") private var vehicle: Vehicle = .car
-  @State private var gaugeStyle: GaugeStyle = .analog
+  /// 選んだ着せ替えは次に開いたときも使う
+  @AppStorage("gaugeStyle") private var gaugeStyle: GaugeStyle = .analog
 
   @AppStorage("speedUnit") private var unitRaw: String = SpeedUnit.deviceDefault.rawValue
   private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .kmh }
@@ -46,8 +49,14 @@ struct SpeedometerScreen: View {
   private var profile: VehicleProfile { .profile(for: vehicle) }
   private var isRecording: Bool { tracker.session != nil }
 
-  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）
-  private var isMoving: Bool { tracker.speed > 2.5 }
+  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）。鉄道は乗客なので伏せない。
+  /// 測位ロスト中の速度は最後の値が残っているだけなので走行中とみなさない（地下駅・トンネルで停車中）
+  private var isMoving: Bool { !isLost && tracker.speed > 2.5 }
+
+  private var isLost: Bool { tracker.fixState == .lost }
+
+  /// ロスト中は現在速度を出せないので、記録中（集計値がある）ときだけシェアできる
+  private var canShare: Bool { (!isMoving || vehicle.isPassenger) && (!isLost || isRecording) }
 
   /// 運転台風は横向きの新幹線だけ、時代の計器はその乗り物だけで選べる
   private func isAvailable(_ style: GaugeStyle) -> Bool {
@@ -100,28 +109,29 @@ struct SpeedometerScreen: View {
 
   private var portraitContent: some View {
     Group {
-      if verticalSizeClass == .compact {
-        // 横向き：左に速度計、右に状態と操作
+      if isWide {
+        // 横長：左に速度計、右に状態と操作
         // 計器の種類に関係なく左右を半分ずつにする（右カラムの幅を揃える）
         HStack(spacing: 16) {
           gauge
             .frame(maxWidth: .infinity)
-          VStack(spacing: 16) {
+          // 記録中は集計パネルが増えるので、詰めないと高さを超えて計器がタブバーに重なる
+          VStack(spacing: 8) {
             gaugeStylePicker
               .pickerStyle(.segmented)
               .padding(.horizontal)
             statusBar
-            if let session = tracker.session {
-              liveSessionPanel(session)
-            }
-            Spacer(minLength: 0)
+            // 集計パネルは記録前も枠を出しておき、列を上下中央に寄せる（記録開始でボタンが動かない）
+            liveSessionPanel(tracker.session)
             controls
           }
-          .frame(maxWidth: .infinity)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       } else {
+        // 操作は親指の届く下に置き、計器は残りの高さの中央に置く（縦長の画面で間が空かないように）
         VStack(spacing: 16) {
           statusBar
+          Spacer(minLength: 0)
           gauge
           if let session = tracker.session {
             liveSessionPanel(session)
@@ -132,6 +142,7 @@ struct SpeedometerScreen: View {
       }
     }
     .padding(.bottom)
+    .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isWide = $0 }
     .background(Color(.systemBackground))
     .navigationTitle(String(localized: "速度計"))
     .navigationBarTitleDisplayMode(.inline)
@@ -153,6 +164,8 @@ struct SpeedometerScreen: View {
         .padding(.leading, 24)
         .padding(.top, 20)
     }
+    // 枠線は外側にもはみ出すので、安全領域が画面端と同じ機種（SE など）でも枠が欠けないよう少し空ける
+    .padding(8)
     // パネルはカメラ部分を避けて安全領域内に置き、余白は黒で埋める
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.black.ignoresSafeArea())
@@ -177,6 +190,8 @@ struct SpeedometerScreen: View {
       } label: {
         Image(systemName: vehicle.symbolName)
       }
+      // 記録は開始時の乗り物で集計するので、記録中は変えさせない
+      .disabled(isRecording)
       .accessibilityLabel(String(localized: "乗り物"))
 
       Button {
@@ -195,7 +210,7 @@ struct SpeedometerScreen: View {
       } label: {
         Image(systemName: "square.and.arrow.up")
       }
-      .disabled(isMoving)
+      .disabled(!canShare)
       .accessibilityLabel(String(localized: "シェア"))
     }
     .font(.title3)
@@ -269,11 +284,12 @@ struct SpeedometerScreen: View {
       )
       .foregroundStyle(.orange)
     case .tracking:
-      VStack(spacing: 2) {
+      // 主役は計器の速度なので、加速度と精度は控えめに 1 行で出す（測位中の表示と高さも揃う）
+      HStack(spacing: 12) {
         Text(
           accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit)
         )
-        .font(.title3.monospacedDigit())
+        .monospacedDigit()
         .accessibilityLabel(String(localized: "加速度"))
         .accessibilityValue(
           accelerationUnit.formatted(metersPerSecondSquared: tracker.acceleration, speedUnit: unit))
@@ -284,27 +300,31 @@ struct SpeedometerScreen: View {
                 "精度 ±\(unit.formattedWithSymbol(fromMetersPerSecond: s.speedAccuracy, fractionDigits: 1))"
             )
           )
-          .font(.caption)
-          .foregroundStyle(.secondary)
+          .monospacedDigit()
         }
       }
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
     }
   }
 
   // MARK: 記録中パネル
 
-  private func liveSessionPanel(_ session: RecordingSession) -> some View {
+  /// 記録していないときは値を「–」にして薄く出す
+  private func liveSessionPanel(_ session: RecordingSession?) -> some View {
     HStack(spacing: 24) {
       statChip(
         String(localized: "最高"),
-        unit.formattedWithSymbol(fromMetersPerSecond: session.maxSpeed))
+        session.map { unit.formattedWithSymbol(fromMetersPerSecond: $0.maxSpeed) } ?? "–")
       statChip(
         String(localized: "距離"),
-        unit.formattedDistance(meters: session.distance))
+        session.map { unit.formattedDistance(meters: $0.distance) } ?? "–")
       statChip(
         String(localized: "時間"),
-        Duration.seconds(session.elapsed).formatted(.time(pattern: .hourMinuteSecond)))
+        session.map { Duration.seconds($0.elapsed).formatted(.time(pattern: .hourMinuteSecond)) }
+          ?? "–")
     }
+    .opacity(session == nil ? 0.4 : 1)
     .padding(.vertical, 10)
     .frame(maxWidth: .infinity)
     .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
@@ -328,6 +348,8 @@ struct SpeedometerScreen: View {
         }
       }
       .pickerStyle(.segmented)
+      // 記録は開始時の乗り物で集計するので、記録中は変えさせない
+      .disabled(isRecording)
       .padding(.horizontal)
 
       HStack(spacing: 12) {
@@ -352,15 +374,21 @@ struct SpeedometerScreen: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
-        .disabled(isMoving)
+        .disabled(!canShare)
       }
+      // 狭い画面（SE の横向き）でも折り返して高さが揃わなくならないよう、1 行に収める
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
       .controlSize(.large)
       .padding(.horizontal)
 
-      if isMoving {
+      // 縦向きは出し入れでボタンがずれないよう場所を常に取る。横向きは高さが足りないので出さない
+      if verticalSizeClass != .compact {
         Text(String(localized: "停車中のみシェアできます"))
           .font(.caption)
           .foregroundStyle(.secondary)
+          .opacity(isMoving && !vehicle.isPassenger ? 1 : 0)
+          .accessibilityHidden(!(isMoving && !vehicle.isPassenger))
       }
     }
   }
@@ -375,8 +403,8 @@ struct SpeedometerScreen: View {
 
   @ToolbarContentBuilder
   private var toolbarContent: some ToolbarContent {
-    // 横向きでは右カラムに出す
-    if verticalSizeClass != .compact {
+    // 横長では右カラムに出す
+    if !isWide {
       ToolbarItem(placement: .topBarLeading) {
         gaugeStylePicker.pickerStyle(.menu)
       }
@@ -387,7 +415,7 @@ struct SpeedometerScreen: View {
 
   private func toggleRecording() {
     if let session = tracker.session {
-      let summary = session.finish()
+      let summary = session.summary()
       tracker.session = nil
 
       // 端末に保存する
@@ -409,9 +437,10 @@ struct SpeedometerScreen: View {
     composing = ShareSnapshot(
       vehicle: vehicle,
       unit: unit,
-      currentSpeedMPS: tracker.speed,
-      summary: tracker.session?.finish(),
-      value: .current,
+      // ロスト中の速度は最後の値が残っているだけなので、現在速度としては出さない
+      currentSpeedMPS: isLost ? nil : tracker.speed,
+      summary: tracker.session?.summary(),
+      value: isLost ? .summary(.maxSpeed) : .current,
       photo: nil,
       capturedAt: .now
     )
