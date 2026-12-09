@@ -120,17 +120,12 @@ struct ShinkansenPanelView: View {
 
   private func readout(_ s: CGSize) -> some View {
     let h = s.height * 0.16
-    // iOS 内蔵の LCD 風フォント。消灯セグメント "888" を下に敷いて実機らしく見せる
-    let font = Font.custom("DBLCDTempBlack", size: h)
     let digits = unit.formattedInteger(fromMetersPerSecond: speedMPS)
-    return HStack(alignment: .lastTextBaseline, spacing: h * 0.2) {
-      ZStack(alignment: .trailing) {
-        Text(verbatim: "888").foregroundStyle(segment.opacity(0.15))
-        Text(digits).foregroundStyle(segment)
-      }
-      .font(font)
-      .padding(.horizontal, h * 0.15)
-      .background(Color(red: 0.22, green: 0.05, blue: 0.03))
+    return HStack(alignment: .bottom, spacing: h * 0.2) {
+      SegmentDigits(digits: digits, size: h, color: segment)
+        .padding(.vertical, h * 0.1)
+        .padding(.horizontal, h * 0.15)
+        .background(Color(red: 0.22, green: 0.05, blue: 0.03))
       Text(unit.symbol)
         .font(.system(size: h * 0.45, weight: .medium))
         .foregroundStyle(.white)

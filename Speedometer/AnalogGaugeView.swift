@@ -281,47 +281,109 @@ struct SegmentGaugeView: View {
   }
 }
 
-/// 7 セグの数字列。速度計の 8 セグ表示とシェア画像で共用する
+/// 7 セグの数字列。速度計の 8 セグ表示・シェア画像・運転台で共用する。
+/// フォントでなく棒を 1 本ずつ描く（内蔵の LCD フォントは「8」の中の棒が短く「0」に見えるため）。
+/// 消灯している棒も薄く描いて実物らしく見せる
 struct SegmentDigits: View {
   let digits: String
-  /// フォントサイズ [pt]
+  /// フォントサイズ相当 [pt]（以前の LCD フォントと同じ大きさに見えるよう、数字の高さはこの 0.82 倍）
   let size: CGFloat
   let color: Color
   /// 最低桁数。足りない上位桁は消灯の "8" で埋める
   var minCells = 3
 
-  /// "8" 1 桁の幅をフォントサイズ 1pt あたりで測っておく。
-  /// このフォントは "1" が細いので、桁ごとに "8" の幅の枠を作って右寄せで重ねる
-  private static let font = "DBLCDTempBlack"  // iOS 内蔵の LCD 風フォント
-  private static let digitWidthPerPoint: CGFloat = {
-    guard let f = UIFont(name: font, size: 100) else { return 0.6 }
-    return ("8" as NSString).size(withAttributes: [.font: f]).width / 100
-  }()
+  /// 1 桁の幅（size に対する比。桁間の隙間を含む）
+  private static let cellRatio: CGFloat = 0.66
+  /// 数字の高さ（size に対する比）
+  private static let heightRatio: CGFloat = 0.82
+  /// 右上へ傾ける量（数字の高さに対する比）
+  private static let slant: CGFloat = 0.1
+
+  /// 点灯する棒。a 上・b 右上・c 右下・d 下・e 左下・f 左上・g 中
+  private static let lit: [Character: Set<Int>] = [
+    "0": [0, 1, 2, 3, 4, 5], "1": [1, 2], "2": [0, 1, 3, 4, 6], "3": [0, 1, 2, 3, 6],
+    "4": [1, 2, 5, 6], "5": [0, 2, 3, 5, 6], "6": [0, 2, 3, 4, 5, 6], "7": [0, 1, 2],
+    "8": [0, 1, 2, 3, 4, 5, 6], "9": [0, 1, 2, 3, 5, 6], "-": [6],
+  ]
 
   /// 指定サイズで描いたときの全体の幅
   static func width(of digits: String, size: CGFloat, minCells: Int = 3) -> CGFloat {
-    digitWidthPerPoint * size * CGFloat(max(minCells, digits.count))
+    cellRatio * size * CGFloat(max(minCells, digits.count))
   }
 
   var body: some View {
     let chars = Array(digits)
     // 左を空き桁で埋めて右詰めにする
-    let padded: [Character?] =
-      Array(repeating: nil, count: max(0, minCells - chars.count)) + chars
-    HStack(spacing: 0) {
-      ForEach(padded.indices, id: \.self) { i in
-        ZStack(alignment: .trailing) {
-          Text(verbatim: "8").foregroundStyle(color.opacity(0.12))
-          if let d = padded[i] {
-            Text(String(d))
-              .foregroundStyle(color)
-              .shadow(color: color.opacity(0.6), radius: size * 0.04)
-          }
+    let padded = Array(repeating: Character(" "), count: max(0, minCells - chars.count)) + chars
+    Canvas { ctx, _ in
+      var on = Path()
+      var off = Path()
+      for (i, ch) in padded.enumerated() {
+        let litSet = Self.lit[ch] ?? []
+        for (n, seg) in Self.segments(cellX: CGFloat(i) * Self.cellRatio * size, size: size)
+          .enumerated()
+        {
+          if litSet.contains(n) { on.addPath(seg) } else { off.addPath(seg) }
         }
-        .frame(width: size * Self.digitWidthPerPoint, alignment: .trailing)
+      }
+      ctx.fill(off, with: .color(color.opacity(0.12)))
+      ctx.drawLayer { layer in
+        layer.addFilter(.shadow(color: color.opacity(0.6), radius: size * 0.04))
+        layer.fill(on, with: .color(color))
       }
     }
-    .font(.custom(Self.font, size: size))
+    .frame(
+      width: Self.width(of: digits, size: size, minCells: minCells),
+      height: Self.heightRatio * size)
+  }
+
+  /// 1 桁ぶんの 7 本の棒（a〜g の順）。両端を尖らせた六角形で、全体を右上へ傾ける
+  private static func segments(cellX: CGFloat, size: CGFloat) -> [Path] {
+    let w = cellRatio * size
+    let h = heightRatio * size
+    let gx = cellX + w * 0.02
+    let gw = w * 0.8
+    let t = gw * 0.2  // 棒の太さ
+    let g = t * 0.12  // 棒どうしの隙間
+    let left = gx + t / 2
+    let right = gx + gw - t / 2
+    let top = t / 2
+    let mid = h / 2
+    let bottom = h - t / 2
+
+    func horizontal(_ y: CGFloat) -> Path {
+      let x1 = left + g
+      let x2 = right - g
+      return Path { p in
+        p.move(to: CGPoint(x: x1, y: y))
+        p.addLine(to: CGPoint(x: x1 + t / 2, y: y - t / 2))
+        p.addLine(to: CGPoint(x: x2 - t / 2, y: y - t / 2))
+        p.addLine(to: CGPoint(x: x2, y: y))
+        p.addLine(to: CGPoint(x: x2 - t / 2, y: y + t / 2))
+        p.addLine(to: CGPoint(x: x1 + t / 2, y: y + t / 2))
+        p.closeSubpath()
+      }
+    }
+    func vertical(_ x: CGFloat, _ y1: CGFloat, _ y2: CGFloat) -> Path {
+      let a = y1 + g
+      let b = y2 - g
+      return Path { p in
+        p.move(to: CGPoint(x: x, y: a))
+        p.addLine(to: CGPoint(x: x + t / 2, y: a + t / 2))
+        p.addLine(to: CGPoint(x: x + t / 2, y: b - t / 2))
+        p.addLine(to: CGPoint(x: x, y: b))
+        p.addLine(to: CGPoint(x: x - t / 2, y: b - t / 2))
+        p.addLine(to: CGPoint(x: x - t / 2, y: a + t / 2))
+        p.closeSubpath()
+      }
+    }
+    // 下端を基準に、上ほど右へずらす
+    let skew = CGAffineTransform(a: 1, b: 0, c: -slant, d: 1, tx: slant * h, ty: 0)
+    return [
+      horizontal(top), vertical(right, top, mid), vertical(right, mid, bottom),
+      horizontal(bottom), vertical(left, mid, bottom), vertical(left, top, mid),
+      horizontal(mid),
+    ].map { $0.applying(skew) }
   }
 }
 
