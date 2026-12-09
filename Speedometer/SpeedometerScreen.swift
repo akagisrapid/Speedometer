@@ -121,13 +121,11 @@ struct SpeedometerScreen: View {
               .pickerStyle(.segmented)
               .padding(.horizontal)
             statusBar
-            if let session = tracker.session {
-              liveSessionPanel(session)
-            }
-            Spacer(minLength: 0)
+            // 集計パネルは記録前も枠を出しておき、列を上下中央に寄せる（記録開始でボタンが動かない）
+            liveSessionPanel(tracker.session)
             controls
           }
-          .frame(maxWidth: .infinity)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       } else {
         VStack(spacing: 16) {
@@ -308,18 +306,21 @@ struct SpeedometerScreen: View {
 
   // MARK: 記録中パネル
 
-  private func liveSessionPanel(_ session: RecordingSession) -> some View {
+  /// 記録していないときは値を「–」にして薄く出す
+  private func liveSessionPanel(_ session: RecordingSession?) -> some View {
     HStack(spacing: 24) {
       statChip(
         String(localized: "最高"),
-        unit.formattedWithSymbol(fromMetersPerSecond: session.maxSpeed))
+        session.map { unit.formattedWithSymbol(fromMetersPerSecond: $0.maxSpeed) } ?? "–")
       statChip(
         String(localized: "距離"),
-        unit.formattedDistance(meters: session.distance))
+        session.map { unit.formattedDistance(meters: $0.distance) } ?? "–")
       statChip(
         String(localized: "時間"),
-        Duration.seconds(session.elapsed).formatted(.time(pattern: .hourMinuteSecond)))
+        session.map { Duration.seconds($0.elapsed).formatted(.time(pattern: .hourMinuteSecond)) }
+          ?? "–")
     }
+    .opacity(session == nil ? 0.4 : 1)
     .padding(.vertical, 10)
     .frame(maxWidth: .infinity)
     .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
