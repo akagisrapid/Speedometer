@@ -164,6 +164,8 @@ struct SpeedometerScreen: View {
         .padding(.leading, 24)
         .padding(.top, 20)
     }
+    // 枠線は外側にもはみ出すので、安全領域が画面端と同じ機種（SE など）でも枠が欠けないよう少し空ける
+    .padding(8)
     // パネルはカメラ部分を避けて安全領域内に置き、余白は黒で埋める
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.black.ignoresSafeArea())
