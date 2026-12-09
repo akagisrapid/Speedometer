@@ -113,7 +113,8 @@ struct SpeedometerScreen: View {
         HStack(spacing: 16) {
           gauge
             .frame(maxWidth: .infinity)
-          VStack(spacing: 16) {
+          // 記録中は集計パネルが増えるので、詰めないと高さを超えて計器がタブバーに重なる
+          VStack(spacing: 8) {
             gaugeStylePicker
               .pickerStyle(.segmented)
               .padding(.horizontal)
@@ -370,10 +371,13 @@ struct SpeedometerScreen: View {
       .controlSize(.large)
       .padding(.horizontal)
 
-      if isMoving && !vehicle.isPassenger {
+      // 縦向きは出し入れでボタンがずれないよう場所を常に取る。横向きは高さが足りないので出さない
+      if verticalSizeClass != .compact {
         Text(String(localized: "停車中のみシェアできます"))
           .font(.caption)
           .foregroundStyle(.secondary)
+          .opacity(isMoving && !vehicle.isPassenger ? 1 : 0)
+          .accessibilityHidden(!(isMoving && !vehicle.isPassenger))
       }
     }
   }
