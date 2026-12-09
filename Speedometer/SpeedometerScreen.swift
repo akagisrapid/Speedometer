@@ -47,14 +47,14 @@ struct SpeedometerScreen: View {
   private var profile: VehicleProfile { .profile(for: vehicle) }
   private var isRecording: Bool { tracker.session != nil }
 
-  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）。
+  /// 走行中は誤操作を避けるためシェア導線を伏せる（歩行程度まで）。鉄道は乗客なので伏せない。
   /// 測位ロスト中の速度は最後の値が残っているだけなので走行中とみなさない（地下駅・トンネルで停車中）
   private var isMoving: Bool { !isLost && tracker.speed > 2.5 }
 
   private var isLost: Bool { tracker.fixState == .lost }
 
   /// ロスト中は現在速度を出せないので、記録中（集計値がある）ときだけシェアできる
-  private var canShare: Bool { !isMoving && (!isLost || isRecording) }
+  private var canShare: Bool { (!isMoving || vehicle.isPassenger) && (!isLost || isRecording) }
 
   /// 運転台風は横向きの新幹線だけ、時代の計器はその乗り物だけで選べる
   private func isAvailable(_ style: GaugeStyle) -> Bool {
@@ -370,7 +370,7 @@ struct SpeedometerScreen: View {
       .controlSize(.large)
       .padding(.horizontal)
 
-      if isMoving {
+      if isMoving && !vehicle.isPassenger {
         Text(String(localized: "停車中のみシェアできます"))
           .font(.caption)
           .foregroundStyle(.secondary)
