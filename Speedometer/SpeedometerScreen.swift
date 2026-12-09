@@ -128,8 +128,10 @@ struct SpeedometerScreen: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       } else {
+        // 操作は親指の届く下に置き、計器は残りの高さの中央に置く（縦長の画面で間が空かないように）
         VStack(spacing: 16) {
           statusBar
+          Spacer(minLength: 0)
           gauge
           if let session = tracker.session {
             liveSessionPanel(session)
@@ -372,6 +374,9 @@ struct SpeedometerScreen: View {
         .buttonStyle(.bordered)
         .disabled(!canShare)
       }
+      // 狭い画面（SE の横向き）でも折り返して高さが揃わなくならないよう、1 行に収める
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
       .controlSize(.large)
       .padding(.horizontal)
 
