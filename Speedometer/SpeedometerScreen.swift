@@ -84,7 +84,8 @@ struct SpeedometerScreen: View {
         portraitContent
       }
     }
-    .sheet(item: $finishedSummary) { summary in
+    // finishedRecord は body で読まれないため、キャプチャしないと起動後最初のシートで nil のままになる
+    .sheet(item: $finishedSummary) { [finishedRecord] summary in
       SessionResultSheet(
         summary: summary,
         record: finishedRecord,
@@ -459,89 +460,58 @@ struct SessionResultSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
   @State private var composing: ShareSnapshot?
+  @FocusState private var editingNote: Bool
+  /// シートの表示領域。キーボードでは縮めない（縮めると計器がつぶれる）
+  @State private var viewport: CGSize = .zero
+  /// 縦並びのとき計器以外が占める高さ
+  @State private var otherHeight: CGFloat = 0
+
+  private var isWide: Bool { viewport.width > viewport.height }
+
+  /// 計器はスクロールせずに全部が収まる大きさにする。収まらないほど狭いときだけスクロールに任せる
+  private var gaugeHeight: CGFloat {
+    let room = isWide ? viewport.height - 32 : viewport.height - otherHeight
+    return min(max(room, 160), 300)
+  }
 
   var body: some View {
     NavigationStack {
-      VStack(spacing: 20) {
-        Picker(String(localized: "シェアする値"), selection: $selectedMetric) {
-          ForEach(SummaryMetric.allCases) { Text($0.displayName).tag($0) }
-        }
-        .pickerStyle(.segmented)
-
-        AnalogGaugeView(
-          speedMPS: selectedMetric.value(from: summary),
-          unit: unit,
-          profile: .profile(for: summary.vehicle),
-          peakMPS: summary.maxSpeed,
-          caption: selectedMetric.displayName
-        )
-        .frame(maxHeight: 300)
-
-        Grid(horizontalSpacing: 24, verticalSpacing: 8) {
-          GridRow {
-            Text(String(localized: "距離")).foregroundStyle(.secondary)
-            Text(unit.formattedDistance(meters: summary.distance)).monospacedDigit()
+      ScrollViewReader { proxy in
+        ScrollView {
+          Group {
+            if isWide {
+              // 横長：左に計器、右に値と操作
+              HStack(spacing: 20) {
+                gauge
+                VStack(spacing: 16) { details }
+              }
+            } else {
+              VStack(spacing: 20) {
+                metricPicker
+                gauge
+                details
+              }
+            }
           }
-          GridRow {
-            Text(String(localized: "経過")).foregroundStyle(.secondary)
-            Text(
-              Duration.seconds(summary.elapsed)
-                .formatted(.time(pattern: .hourMinuteSecond))
-            ).monospacedDigit()
-          }
-          GridRow {
-            Text(String(localized: "走行")).foregroundStyle(.secondary)
-            Text(
-              Duration.seconds(summary.movingDuration)
-                .formatted(.time(pattern: .hourMinuteSecond))
-            ).monospacedDigit()
+          .padding()
+          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+            otherHeight = $0 - gaugeHeight
           }
         }
-        .font(.callout)
-
-        if summary.vehicle.showsRunCurve, summary.runCurve.count > 1 {
-          RunCurveView(
-            points: summary.runCurve, unit: unit,
-            color: VehicleProfile.profile(for: summary.vehicle).theme.accentColor
-          )
-          .frame(height: 120)
+        .background {
+          Color.clear
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
+            .ignoresSafeArea(.keyboard)
         }
-
-        if !summary.isReliable {
-          Label(
-            String(localized: "測位の欠損が多いため、距離と平均速度は目安です"),
-            systemImage: "info.circle"
-          )
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
+        .scrollDismissesKeyboard(.interactively)
+        // ScrollView は入力中の欄まで自動で寄せないので、キーボードが出たとき・回転で位置が変わったときに寄せる
+        .onReceive(
+          NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)
+        ) { _ in
+          guard editingNote else { return }
+          withAnimation { proxy.scrollTo("note", anchor: .bottom) }
         }
-
-        if let record {
-          RecordNoteField(record: record)
-        }
-
-        Spacer()
-
-        Button {
-          composing = ShareSnapshot(
-            vehicle: summary.vehicle,
-            unit: unit,
-            currentSpeedMPS: nil,
-            summary: summary,
-            value: .summary(selectedMetric),
-            photo: nil,
-            capturedAt: summary.endedAt,
-            track: record?.track ?? []
-          )
-        } label: {
-          Label(String(localized: "シェア"), systemImage: "square.and.arrow.up")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
       }
-      .padding()
       .navigationTitle(String(localized: "記録結果"))
       .sheet(item: $composing) { ShareComposerSheet(snapshot: $0) }
       .navigationBarTitleDisplayMode(.inline)
@@ -554,6 +524,93 @@ struct SessionResultSheet: View {
         }
       }
     }
+  }
+
+  private var metricPicker: some View {
+    Picker(String(localized: "シェアする値"), selection: $selectedMetric) {
+      ForEach(SummaryMetric.allCases) { Text($0.displayName).tag($0) }
+    }
+    .pickerStyle(.segmented)
+  }
+
+  private var gauge: some View {
+    AnalogGaugeView(
+      speedMPS: selectedMetric.value(from: summary),
+      unit: unit,
+      profile: .profile(for: summary.vehicle),
+      peakMPS: summary.maxSpeed,
+      caption: selectedMetric.displayName
+    )
+    .frame(height: gaugeHeight)
+  }
+
+  /// 計器の下（横長では右）に並べるもの
+  @ViewBuilder private var details: some View {
+    if isWide { metricPicker }
+
+    Grid(horizontalSpacing: 24, verticalSpacing: 8) {
+      GridRow {
+        Text(String(localized: "距離")).foregroundStyle(.secondary)
+        Text(unit.formattedDistance(meters: summary.distance)).monospacedDigit()
+      }
+      GridRow {
+        Text(String(localized: "経過")).foregroundStyle(.secondary)
+        Text(
+          Duration.seconds(summary.elapsed)
+            .formatted(.time(pattern: .hourMinuteSecond))
+        ).monospacedDigit()
+      }
+      GridRow {
+        Text(String(localized: "走行")).foregroundStyle(.secondary)
+        Text(
+          Duration.seconds(summary.movingDuration)
+            .formatted(.time(pattern: .hourMinuteSecond))
+        ).monospacedDigit()
+      }
+    }
+    .font(.callout)
+
+    if summary.vehicle.showsRunCurve, summary.runCurve.count > 1 {
+      RunCurveView(
+        points: summary.runCurve, unit: unit,
+        color: VehicleProfile.profile(for: summary.vehicle).theme.accentColor
+      )
+      .frame(height: 120)
+    }
+
+    if !summary.isReliable {
+      Label(
+        String(localized: "測位の欠損が多いため、距離と平均速度は目安です"),
+        systemImage: "info.circle"
+      )
+      .font(.caption)
+      .foregroundStyle(.secondary)
+      .multilineTextAlignment(.center)
+    }
+
+    if let record {
+      RecordNoteField(record: record)
+        .focused($editingNote)
+        .id("note")
+    }
+
+    Button {
+      composing = ShareSnapshot(
+        vehicle: summary.vehicle,
+        unit: unit,
+        currentSpeedMPS: nil,
+        summary: summary,
+        value: .summary(selectedMetric),
+        photo: nil,
+        capturedAt: summary.endedAt,
+        track: record?.track ?? []
+      )
+    } label: {
+      Label(String(localized: "シェア"), systemImage: "square.and.arrow.up")
+        .frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.borderedProminent)
+    .controlSize(.large)
   }
 }
 
