@@ -1,7 +1,5 @@
 Changes in this build. Please try the following.
-- On a train or shinkansen, check that the Share button works while moving (bicycle, motorbike and car still allow sharing only when stopped).
-- While recording a section, check that you can't switch vehicles, and that you can again after stopping.
-- When GPS drops out (e.g. in a tunnel), check that no current speed is shown and that sharing is off unless you are recording.
-- Check that the display style (Analog, Simple, Digital, Cab) is kept after restarting the app.
-- In landscape, check that the gauge and controls sit side by side and the gauge doesn't overlap the tab bar.
-- In the shinkansen cab view (landscape) and the Digital style, check that "8" no longer looks like "0" (e.g. 288 km/h).
+- On the result screen after stopping a recording, tap the note field to bring up the keyboard and check that the gauge isn't squashed, in portrait and landscape, and when rotating while typing.
+- Check that the note field also appears on the first result screen after launching the app.
+- Turn on "測位ログを保存" (save GPS log) in Settings and ride; check that a CSV appears in the Files app under On My iPhone > Speedoshare > GPSLog. (For development. Sending us your logs helps tune speed smoothing.)
+- After GPS comes back (e.g. leaving a tunnel), check that distance, top speed and the run curve are less gappy than before.
