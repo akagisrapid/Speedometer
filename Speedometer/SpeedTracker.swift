@@ -92,6 +92,8 @@ final class SpeedTracker: NSObject, CLLocationManagerDelegate {
     prevRaw = nil
     acceleration = 0
     fixState = .searching
+    try? logHandle?.close()
+    logHandle = nil
   }
 
   private func beginUpdates() {
@@ -134,14 +136,48 @@ final class SpeedTracker: NSObject, CLLocationManagerDelegate {
     _ manager: CLLocationManager,
     didUpdateLocations locations: [CLLocation]
   ) {
-    guard let location = locations.last else { return }
-    ingest(location)
+    // 測位はまとめて届くことがある（処理が詰まったとき・ロスト明け）。
+    // 最後の 1 点だけ使うと間の点が抜け、距離・最高速度・ランカーブが粗くなる
+    locations.forEach { log($0); ingest($0) }
   }
 
   func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
     // kCLErrorLocationUnknown は一時的なので無視してよい
     guard (error as? CLError)?.code != .locationUnknown else { return }
     fixState = .lost
+  }
+
+  // MARK: 測位ログ（開発用）
+
+  /// 設定で有効にすると、届いた測位をフィルタにかける前にすべて CSV に書く。
+  /// 平滑化や最高速度のしきい値を実走のデータで決めるため。
+  /// 書き出し先は Documents/GPSLog（ファイル App から見える）。start から stop までで 1 ファイル
+  static let logEnabledKey = "gpsLog"
+  private var logHandle: FileHandle?
+
+  private func log(_ l: CLLocation) {
+    guard UserDefaults.standard.bool(forKey: Self.logEnabledKey) else { return }
+    if logHandle == nil { logHandle = Self.openLog() }
+    let line = [
+      l.timestamp.timeIntervalSince1970, l.coordinate.latitude, l.coordinate.longitude,
+      l.altitude, l.horizontalAccuracy, l.speed, l.speedAccuracy, l.course, l.courseAccuracy,
+    ].map { "\($0)" }.joined(separator: ",") + ",\(profile.vehicle.rawValue)\n"
+    try? logHandle?.write(contentsOf: Data(line.utf8))
+  }
+
+  private static func openLog() -> FileHandle? {
+    let dir = URL.documentsDirectory.appending(path: "GPSLog")
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")  // ファイル名用。表示には使わない
+    f.dateFormat = "yyyyMMdd-HHmmss"
+    let url = dir.appending(path: f.string(from: .now) + ".csv")
+    let header = "time,lat,lon,alt,h_acc,speed,speed_acc,course,course_acc,vehicle\n"
+    guard FileManager.default.createFile(atPath: url.path(), contents: Data(header.utf8)),
+      let h = try? FileHandle(forWritingTo: url)
+    else { return nil }
+    _ = try? h.seekToEnd()
+    return h
   }
 
   // MARK: 速度処理
