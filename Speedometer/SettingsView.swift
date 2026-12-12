@@ -4,6 +4,7 @@ struct SettingsView: View {
 
     @AppStorage("speedUnit") private var unitRaw: String = SpeedUnit.deviceDefault.rawValue
     @AppStorage("accelerationUnit") private var accelerationUnit: AccelerationUnit = .perSecond
+    @AppStorage(SpeedTracker.logEnabledKey) private var gpsLog = false
 
     var body: some View {
         Form {
@@ -16,6 +17,12 @@ struct SettingsView: View {
                         Text(u.symbol(speedUnit: SpeedUnit(rawValue: unitRaw) ?? .kmh)).tag(u)
                     }
                 }
+            }
+
+            Section {
+                Toggle(String(localized: "測位ログを保存"), isOn: $gpsLog)
+            } footer: {
+                Text(String(localized: "受け取った位置情報をそのまま CSV に保存します（開発用）。ファイル App の「このiPhone内」→ Speedoshare → GPSLog から取り出せます。"))
             }
 
             Section {

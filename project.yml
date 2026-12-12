@@ -27,6 +27,9 @@ targets:
         # 日付・数値の書式を、アプリの翻訳の有無にかかわらず端末の言語設定に合わせる
         # （INFOPLIST_KEY_ では設定できないキー）
         CFBundleAllowMixedLocalizations: true
+        # 測位ログ（Documents/GPSLog）をファイル App から取り出せるようにする
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: shuya.Speedometer
