@@ -1,5 +1,5 @@
 Changes in this build. Please try the following.
-- On the result screen after stopping a recording, tap the note field to bring up the keyboard and check that the gauge isn't squashed, in portrait and landscape, and when rotating while typing.
-- Check that the note field also appears on the first result screen after launching the app.
-- Turn on "測位ログを保存" (save GPS log) in Settings and ride; check that a CSV appears in the Files app under On My iPhone > Speedoshare > GPSLog. (For development. Sending us your logs helps tune speed smoothing.)
-- After GPS comes back (e.g. leaving a tunnel), check that distance, top speed and the run curve are less gappy than before.
+- While recording, check that a red "記録中" (Recording) label appears above the speedometer.
+- While recording, go to the Home Screen or use another app, then come back. Check that recording continued (the location indicator shows at the top of the screen) and that distance and time went up.
+- While recording, share to another app, back out partway, and return. Check that the recording is still there.
+- While recording, swipe the app away to quit it, then reopen it. Check that it is still recording, and that stopping saves the record to the list.

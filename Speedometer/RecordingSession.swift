@@ -99,6 +99,72 @@ final class RecordingSession {
         self.startedAt = startedAt
     }
 
+    // MARK: 途中経過の保存
+
+    /// 記録中にアプリが終了されても（後ろに回して OS に落とされたときなど）記録を失わないよう、
+    /// 途中経過をファイルに書いておき、次に起動したとき続きから記録する
+    private struct Checkpoint: Codable {
+        var vehicle: Vehicle
+        var startedAt: Date
+        var maxSpeed, distance, movingDuration, dropoutDuration: Double
+        var track: [[Double]]  // [lat, lon]
+        var runCurve: [RunPoint]
+        var previous: [Double]?  // [lat, lon, horizontalAccuracy, timestamp]
+        var previousSpeed: Double
+    }
+
+    private static var checkpointURL: URL {
+        URL.applicationSupportDirectory.appending(path: "recording.json")
+    }
+
+    @ObservationIgnored private var lastCheckpoint = Date.distantPast
+
+    func saveCheckpoint() {
+        lastCheckpoint = .now
+        let c = Checkpoint(
+            vehicle: vehicle, startedAt: startedAt,
+            maxSpeed: maxSpeed, distance: distance,
+            movingDuration: movingDuration, dropoutDuration: dropoutDuration,
+            track: trackCoordinates.map { [$0.latitude, $0.longitude] },
+            runCurve: runCurve,
+            previous: previousLocation.map {
+                [$0.coordinate.latitude, $0.coordinate.longitude, $0.horizontalAccuracy,
+                 $0.timestamp.timeIntervalSince1970]
+            },
+            previousSpeed: previousSpeed
+        )
+        try? FileManager.default.createDirectory(
+            at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        try? JSONEncoder().encode(c).write(to: Self.checkpointURL, options: .atomic)
+    }
+
+    static func clearCheckpoint() {
+        try? FileManager.default.removeItem(at: checkpointURL)
+    }
+
+    /// 前回終了されたときの記録。なければ nil
+    static func restore() -> RecordingSession? {
+        guard let data = try? Data(contentsOf: checkpointURL),
+              let c = try? JSONDecoder().decode(Checkpoint.self, from: data)
+        else { return nil }
+        let s = RecordingSession(vehicle: c.vehicle, startedAt: c.startedAt)
+        s.maxSpeed = c.maxSpeed
+        s.distance = c.distance
+        s.movingDuration = c.movingDuration
+        s.dropoutDuration = c.dropoutDuration
+        s.trackCoordinates = c.track.map { CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) }
+        s.runCurve = c.runCurve
+        // 直前の地点も戻す。止まっていた間は次の測位で欠損として数えられる
+        if let p = c.previous {
+            s.previousLocation = CLLocation(
+                coordinate: CLLocationCoordinate2D(latitude: p[0], longitude: p[1]),
+                altitude: 0, horizontalAccuracy: p[2], verticalAccuracy: -1,
+                timestamp: Date(timeIntervalSince1970: p[3]))
+        }
+        s.previousSpeed = c.previousSpeed
+        return s
+    }
+
     var elapsed: TimeInterval { Date().timeIntervalSince(startedAt) }
 
     // MARK: 取り込み
@@ -109,6 +175,7 @@ final class RecordingSession {
             runCurve.append(RunPoint(distance: distance, speed: validSpeed))
             previousLocation = location
             previousSpeed = validSpeed
+            if Date().timeIntervalSince(lastCheckpoint) > 10 { saveCheckpoint() }
         }
 
         // 軌跡。水平精度の悪い点は地図上で暴れるので入れない

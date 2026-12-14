@@ -30,6 +30,8 @@ targets:
         # 測位ログ（Documents/GPSLog）をファイル App から取り出せるようにする
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
+        # 記録中は後ろに回しても測位を続ける（SpeedTracker.allowsBackgroundLocationUpdates）
+        UIBackgroundModes: [location]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: shuya.Speedometer

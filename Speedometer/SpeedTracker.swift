@@ -32,8 +32,17 @@ final class SpeedTracker: NSObject, CLLocationManagerDelegate {
   private(set) var fixState: FixState = .notDetermined
   private(set) var lastSample: SpeedSample?
 
-  /// 記録セッション（nil なら記録していない）
-  var session: RecordingSession?
+  /// 記録セッション（nil なら記録していない）。前回の記録が途中で終了されていたら続きから
+  var session: RecordingSession? = RecordingSession.restore() {
+    didSet { sessionChanged() }
+  }
+
+  /// 記録中は後ろに回しても測位を続ける（画面上部に位置情報の表示が出るので、記録中だと分かる）
+  private func sessionChanged() {
+    manager.allowsBackgroundLocationUpdates = session != nil
+    manager.showsBackgroundLocationIndicator = true
+    if let session { session.saveCheckpoint() } else { RecordingSession.clearCheckpoint() }
+  }
 
   var profile: VehicleProfile = .car {
     didSet {
@@ -67,6 +76,8 @@ final class SpeedTracker: NSObject, CLLocationManagerDelegate {
     manager.distanceFilter = kCLDistanceFilterNone
     manager.activityType = profile.activityType
     manager.pausesLocationUpdatesAutomatically = false
+    manager.allowsBackgroundLocationUpdates = session != nil
+    manager.showsBackgroundLocationIndicator = true
   }
 
   // MARK: 制御
