@@ -24,6 +24,7 @@ enum GaugeStyle: String, CaseIterable, Identifiable {
 struct SpeedometerScreen: View {
 
   @Environment(\.modelContext) private var modelContext
+  @Environment(\.scenePhase) private var scenePhase
   /// iPhone 横向きで .compact になる
   @Environment(\.verticalSizeClass) private var verticalSizeClass
   /// 横長の画面（iPhone の横向き、Duo を開いたとき、iPad の横向き）は左右 2 列にする
@@ -105,6 +106,10 @@ struct SpeedometerScreen: View {
     }
     .onChange(of: vehicle) { _, new in
       tracker.profile = .profile(for: new)
+    }
+    // 後ろに回る前に途中経過を書いておく（そのまま終了されても記録が残る）
+    .onChange(of: scenePhase) { _, phase in
+      if phase != .active { tracker.session?.saveCheckpoint() }
     }
   }
 
@@ -404,6 +409,14 @@ struct SpeedometerScreen: View {
 
   @ToolbarContentBuilder
   private var toolbarContent: some ToolbarContent {
+    if isRecording {
+      ToolbarItem(placement: .principal) {
+        Label(String(localized: "記録中"), systemImage: "record.circle.fill")
+          .labelStyle(.titleAndIcon)
+          .font(.headline)
+          .foregroundStyle(.red)
+      }
+    }
     // 横長では右カラムに出す
     if !isWide {
       ToolbarItem(placement: .topBarLeading) {
