@@ -42,9 +42,9 @@
 		875B49EA240A5E9C03CF7B62 /* RailwayCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RailwayCatalog.swift; sourceTree = "<group>"; };
 		92E3CC4D75162149E0F97510 /* SpeedTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedTracker.swift; sourceTree = "<group>"; };
 		966C2256583EBEEFE67309A7 /* RecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordDetailView.swift; sourceTree = "<group>"; };
+		9745A16A2C3C1C88474C1A50 /* Speedoshare.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Speedoshare.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A326368C5A145C5258429CAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A88EA6CA118DEBECBF7E3538 /* SpeedometerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedometerScreen.swift; sourceTree = "<group>"; };
-		D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Speedometer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1116B56883710E32B22E5C0 /* SpeedRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedRecord.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -85,7 +85,7 @@
 		E8606876662E0C52B8B57B59 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */,
+				9745A16A2C3C1C88474C1A50 /* Speedoshare.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -108,7 +108,7 @@
 			packageProductDependencies = (
 			);
 			productName = Speedometer;
-			productReference = D4EDDD09B43141B5BB3C0EE3 /* Speedometer.app */;
+			productReference = 9745A16A2C3C1C88474C1A50 /* Speedoshare.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -326,7 +326,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = shuya.Speedometer;
 				PRODUCT_MODULE_NAME = Speedometer;
 				PRODUCT_NAME = "$(APP_NAME)";
@@ -353,7 +353,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = shuya.Speedometer;
 				PRODUCT_MODULE_NAME = Speedometer;
 				PRODUCT_NAME = "$(APP_NAME)";
