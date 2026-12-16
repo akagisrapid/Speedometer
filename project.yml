@@ -38,7 +38,7 @@ targets:
         PRODUCT_NAME: $(APP_NAME)
         PRODUCT_MODULE_NAME: Speedometer
         INFOPLIST_KEY_CFBundleDisplayName: $(APP_NAME)
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "0.1.4"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
